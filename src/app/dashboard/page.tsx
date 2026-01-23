@@ -30,7 +30,7 @@ export default function DashboardPage() {
           Manage your digital ID card from here.
         </p>
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card
           className={`p-6 flex flex-col justify-between ${
             hasCard ? "bg-card" : "bg-card"
