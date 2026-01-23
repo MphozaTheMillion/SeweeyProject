@@ -31,7 +31,6 @@ import { registerUser, type User } from "@/lib/auth";
 
 const studentSchema = z.object({
   name: z.string().min(1, "Name is required"),
-  initials: z.string().min(1, "Initials are required"),
   studentNumber: z.string().min(1, "Student number is required"),
   email: z.string().email("Invalid email"),
   password: z.string().min(6, "Password must be at least 6 characters"),
@@ -82,7 +81,6 @@ export function SignInForm() {
     resolver: zodResolver(studentSchema),
     defaultValues: {
         name: "",
-        initials: "",
         studentNumber: "",
         email: "",
         password: "",
@@ -141,7 +139,8 @@ export function SignInForm() {
 
   async function onStudentSubmit(values: StudentFormValues) {
     const { confirmPassword, ...rest } = values;
-    await handleRegistration({ type: 'student', ...rest }, values.password);
+    const initials = values.name.split(' ').map(n => n[0]).join('.').toUpperCase();
+    await handleRegistration({ type: 'student', ...rest, initials }, values.password);
   }
 
   async function onStaffSubmit(values: StaffFormValues) {
@@ -188,7 +187,6 @@ export function SignInForm() {
               <form onSubmit={studentForm.handleSubmit(onStudentSubmit)} className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <FormField control={studentForm.control} name="name" render={({ field }) => (<FormItem><FormLabel>Full Name</FormLabel><FormControl><Input placeholder="John Doe" {...field} /></FormControl><FormMessage /></FormItem>)} />
-                    <FormField control={studentForm.control} name="initials" render={({ field }) => (<FormItem><FormLabel>Initials</FormLabel><FormControl><Input placeholder="J. D." {...field} /></FormControl><FormMessage /></FormItem>)} />
                     <FormField control={studentForm.control} name="studentNumber" render={({ field }) => (<FormItem><FormLabel>Student Number</FormLabel><FormControl><Input placeholder="20240001" {...field} /></FormControl><FormMessage /></FormItem>)} />
                     <FormField control={studentForm.control} name="email" render={({ field }) => (<FormItem><FormLabel>Student Email</FormLabel><FormControl><Input placeholder="john.doe@example.edu" {...field} /></FormControl><FormMessage /></FormItem>)} />
                     <FormField control={studentForm.control} name="courseCode" render={({ field }) => (<FormItem><FormLabel>Course Code</FormLabel><FormControl><Input placeholder="CS101" {...field} /></FormControl><FormMessage /></FormItem>)} />
