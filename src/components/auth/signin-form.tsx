@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -26,7 +27,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, UserPlus } from "lucide-react";
 import Link from "next/link";
-import { registerUser } from "@/lib/auth";
+import { registerUser, type User } from "@/lib/auth";
 
 const studentSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -46,8 +47,22 @@ const staffSchema = z.object({
   campusName: z.string().min(1, "Campus name is required"),
 });
 
+const adminAndTechSchema = z.object({
+    fullName: z.string().min(1, "Full name is required"),
+    email: z.string().email("Invalid email"),
+    workId: z.string().min(1, "Work ID is required"),
+    password: z.string().min(6, "Password must be at least 6 characters"),
+    confirmPassword: z.string(),
+    courseCode: z.string().min(1, "Department is required"),
+    campusName: z.string().min(1, "Campus name is required"),
+}).refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+});
+
 type StudentFormValues = z.infer<typeof studentSchema>;
 type StaffFormValues = z.infer<typeof staffSchema>;
+type AdminAndTechFormValues = z.infer<typeof adminAndTechSchema>;
 
 export function SignInForm() {
   const router = useRouter();
@@ -79,14 +94,23 @@ export function SignInForm() {
     },
   });
 
-  async function onSubmit(values: StudentFormValues | StaffFormValues) {
+  const adminAndTechForm = useForm<AdminAndTechFormValues>({
+      resolver: zodResolver(adminAndTechSchema),
+      defaultValues: {
+          fullName: "",
+          email: "",
+          workId: "",
+          password: "",
+          confirmPassword: "",
+          courseCode: "",
+          campusName: "",
+      }
+  });
+
+  async function handleRegistration(userData: Omit<User, "id" | "passwordHash">, password: string) {
     setIsLoading(true);
     try {
-        const userData = activeTab === 'student'
-            ? { type: 'student' as const, ...values as StudentFormValues }
-            : { type: 'staff' as const, ...values as StaffFormValues };
-        
-      await registerUser(userData, values.password);
+      await registerUser(userData, password);
 
       toast({
         title: "Registration Successful",
@@ -105,6 +129,20 @@ export function SignInForm() {
     }
   }
 
+  async function onStudentSubmit(values: StudentFormValues) {
+    await handleRegistration({ type: 'student', ...values }, values.password);
+  }
+
+  async function onStaffSubmit(values: StaffFormValues) {
+    await handleRegistration({ type: 'staff', ...values }, values.password);
+  }
+
+  async function onAdminAndTechSubmit(values: AdminAndTechFormValues) {
+    const { confirmPassword, ...rest } = values;
+    await handleRegistration({ type: activeTab as 'administrator' | 'technician', ...rest }, values.password);
+  }
+
+
   return (
     <Card className="w-full max-w-lg">
       <CardHeader className="text-center">
@@ -113,22 +151,29 @@ export function SignInForm() {
         </div>
         <CardTitle className="font-headline text-2xl">Create an Account</CardTitle>
         <CardDescription>
-          Join CampusID to get your digital identification.
+          Join Unicard to get your digital identification.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <Tabs
           defaultValue="student"
           className="w-full"
-          onValueChange={setActiveTab}
+          onValueChange={(value) => {
+              setActiveTab(value);
+              studentForm.reset();
+              staffForm.reset();
+              adminAndTechForm.reset();
+          }}
         >
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="student">I am a Student</TabsTrigger>
-            <TabsTrigger value="staff">I am Campus Staff</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-2 md:grid-cols-4">
+            <TabsTrigger value="student">Student</TabsTrigger>
+            <TabsTrigger value="staff">Staff</TabsTrigger>
+            <TabsTrigger value="administrator">Admin</TabsTrigger>
+            <TabsTrigger value="technician">Technician</TabsTrigger>
           </TabsList>
           <TabsContent value="student" className="pt-6">
             <Form {...studentForm}>
-              <form onSubmit={studentForm.handleSubmit(onSubmit)} className="space-y-4">
+              <form onSubmit={studentForm.handleSubmit(onStudentSubmit)} className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <FormField control={studentForm.control} name="name" render={({ field }) => (<FormItem><FormLabel>Full Name</FormLabel><FormControl><Input placeholder="John Doe" {...field} /></FormControl><FormMessage /></FormItem>)} />
                     <FormField control={studentForm.control} name="initials" render={({ field }) => (<FormItem><FormLabel>Initials</FormLabel><FormControl><Input placeholder="J. D." {...field} /></FormControl><FormMessage /></FormItem>)} />
@@ -144,7 +189,7 @@ export function SignInForm() {
           </TabsContent>
           <TabsContent value="staff" className="pt-6">
             <Form {...staffForm}>
-              <form onSubmit={staffForm.handleSubmit(onSubmit)} className="space-y-4">
+              <form onSubmit={staffForm.handleSubmit(onStaffSubmit)} className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <FormField control={staffForm.control} name="fullName" render={({ field }) => (<FormItem><FormLabel>Full Name</FormLabel><FormControl><Input placeholder="Dr. Jane Smith" {...field} /></FormControl><FormMessage /></FormItem>)} />
                     <FormField control={staffForm.control} name="email" render={({ field }) => (<FormItem><FormLabel>Staff Email</FormLabel><FormControl><Input placeholder="jane.smith@example.edu" {...field} /></FormControl><FormMessage /></FormItem>)} />
@@ -152,6 +197,38 @@ export function SignInForm() {
                     <FormField control={staffForm.control} name="campusName" render={({ field }) => (<FormItem><FormLabel>Campus Name</FormLabel><FormControl><Input placeholder="Main Campus" {...field} /></FormControl><FormMessage /></FormItem>)} />
                 </div>
                 <FormField control={staffForm.control} name="password" render={({ field }) => (<FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                <Button type="submit" className="w-full font-bold" disabled={isLoading}>{isLoading ? <Loader2 className="animate-spin" /> : "Submit"}</Button>
+              </form>
+            </Form>
+          </TabsContent>
+           <TabsContent value="administrator" className="pt-6">
+            <Form {...adminAndTechForm}>
+              <form onSubmit={adminAndTechForm.handleSubmit(onAdminAndTechSubmit)} className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <FormField control={adminAndTechForm.control} name="fullName" render={({ field }) => (<FormItem><FormLabel>Full Name</FormLabel><FormControl><Input placeholder="Admin User" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                    <FormField control={adminAndTechForm.control} name="email" render={({ field }) => (<FormItem><FormLabel>Email</FormLabel><FormControl><Input placeholder="admin@example.edu" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                    <FormField control={adminAndTechForm.control} name="workId" render={({ field }) => (<FormItem><FormLabel>Work ID</FormLabel><FormControl><Input placeholder="ADMIN01" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                    <FormField control={adminAndTechForm.control} name="courseCode" render={({ field }) => (<FormItem><FormLabel>Department</FormLabel><FormControl><Input placeholder="Administration" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                    <FormField control={adminAndTechForm.control} name="campusName" render={({ field }) => (<FormItem><FormLabel>Campus Name</FormLabel><FormControl><Input placeholder="Main Campus" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                </div>
+                <FormField control={adminAndTechForm.control} name="password" render={({ field }) => (<FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                <FormField control={adminAndTechForm.control} name="confirmPassword" render={({ field }) => (<FormItem><FormLabel>Confirm Password</FormLabel><FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                <Button type="submit" className="w-full font-bold" disabled={isLoading}>{isLoading ? <Loader2 className="animate-spin" /> : "Submit"}</Button>
+              </form>
+            </Form>
+          </TabsContent>
+          <TabsContent value="technician" className="pt-6">
+             <Form {...adminAndTechForm}>
+              <form onSubmit={adminAndTechForm.handleSubmit(onAdminAndTechSubmit)} className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <FormField control={adminAndTechForm.control} name="fullName" render={({ field }) => (<FormItem><FormLabel>Full Name</FormLabel><FormControl><Input placeholder="Tech User" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                    <FormField control={adminAndTechForm.control} name="email" render={({ field }) => (<FormItem><FormLabel>Email</FormLabel><FormControl><Input placeholder="tech@example.edu" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                    <FormField control={adminAndTechForm.control} name="workId" render={({ field }) => (<FormItem><FormLabel>Work ID</FormLabel><FormControl><Input placeholder="TECH01" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                    <FormField control={adminAndTechForm.control} name="courseCode" render={({ field }) => (<FormItem><FormLabel>Department</FormLabel><FormControl><Input placeholder="IT Support" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                    <FormField control={adminAndTechForm.control} name="campusName" render={({ field }) => (<FormItem><FormLabel>Campus Name</FormLabel><FormControl><Input placeholder="Main Campus" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                </div>
+                <FormField control={adminAndTechForm.control} name="password" render={({ field }) => (<FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                <FormField control={adminAndTechForm.control} name="confirmPassword" render={({ field }) => (<FormItem><FormLabel>Confirm Password</FormLabel><FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl><FormMessage /></FormItem>)} />
                 <Button type="submit" className="w-full font-bold" disabled={isLoading}>{isLoading ? <Loader2 className="animate-spin" /> : "Submit"}</Button>
               </form>
             </Form>
