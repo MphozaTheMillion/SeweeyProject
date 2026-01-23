@@ -40,7 +40,7 @@ export function UserList() {
 
     const filteredUsers = users.filter((user) => {
         const name = user.type === "student" ? user.name : user.fullName;
-        const id = user.type === "student" ? user.studentNumber : user.id;
+        const id = user.type === "student" ? user.studentNumber : (user.type === "administrator" || user.type === "technician") ? user.workId : user.id;
         const lowerCaseSearch = searchTerm.toLowerCase();
         return (
             name.toLowerCase().includes(lowerCaseSearch) ||
@@ -51,7 +51,7 @@ export function UserList() {
     
     const getInitials = (user: User) => {
         if (user.type === 'student') return user.initials;
-        if (user.type === 'staff') {
+        if (user.type === 'staff' || user.type === 'administrator' || user.type === 'technician') {
           return user.fullName.split(' ').map(n => n[0]).join('').toUpperCase();
         }
         return "U";
@@ -103,7 +103,7 @@ export function UserList() {
                                                 <div className="font-medium">{user.type === 'student' ? user.name : user.fullName}</div>
                                             </div>
                                         </TableCell>
-                                        <TableCell className="hidden md:table-cell">{user.type === 'student' ? user.studentNumber : user.id}</TableCell>
+                                        <TableCell className="hidden md:table-cell">{user.type === 'student' ? user.studentNumber : (user.type === "administrator" || user.type === "technician") ? user.workId : user.id}</TableCell>
                                         <TableCell>{user.email}</TableCell>
                                         <TableCell className="hidden sm:table-cell">{user.campusName}</TableCell>
                                         <TableCell>

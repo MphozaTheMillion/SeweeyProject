@@ -25,7 +25,7 @@ function QRCodePlaceholder() {
             <rect width="16" height="16" x="192" y="144" fill="black" />
             <rect width="16" height="16" x="208" y="160" fill="black" />
             <rect width="16" height="16" x="160" y="160" fill="black" />
-            <rect width="16" height="16" x="112" y="128" fill="black" />
+            <rect width_=\"16\" height="16" x="112" y="128" fill="black" />
             <rect width="16" height="16" x="96" y="144" fill="black" />
             <rect width="16" height="16" x="80" y="112" fill="black" />
         </svg>
@@ -67,7 +67,7 @@ export function DigitalIdCard({ user }: { user: User }) {
               {isStudent ? user.name : user.fullName}
             </p>
             <p className="text-base text-white/80">
-              {isStudent ? user.studentNumber : user.courseCode}
+              {user.type === 'student' ? user.studentNumber : user.type === 'staff' ? user.courseCode : user.type === 'administrator' || user.type === 'technician' ? user.workId : ''}
             </p>
           </div>
         </div>
@@ -78,10 +78,17 @@ export function DigitalIdCard({ user }: { user: User }) {
                     <span className="font-semibold text-white/70 col-span-1">Initials</span>
                     <span className="col-span-2">{isStudent ? user.initials : user.fullName.split(' ').map(n=>n[0]).join('.').toUpperCase()}</span>
                 </div>
-                <div className="grid grid-cols-3">
-                    <span className="font-semibold text-white/70 col-span-1">Course</span>
-                    <span className="col-span-2">{user.courseCode}</span>
-                </div>
+                {user.type === 'student' ? (
+                  <div className="grid grid-cols-3">
+                      <span className="font-semibold text-white/70 col-span-1">Course</span>
+                      <span className="col-span-2">{user.courseCode}</span>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-3">
+                      <span className="font-semibold text-white/70 col-span-1">Department</span>
+                      <span className="col-span-2">{user.courseCode}</span>
+                  </div>
+                )}
                  <div className="grid grid-cols-3">
                     <span className="font-semibold text-white/70 col-span-1">Campus</span>
                     <span className="col-span-2">{user.campusName}</span>

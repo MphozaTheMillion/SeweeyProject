@@ -1,7 +1,7 @@
 // This file mocks a user database and authentication logic.
 // In a real application, this would be replaced with a proper authentication service.
 
-export type User = Student | Staff;
+export type User = Student | Staff | Administrator | Technician;
 
 export interface Student {
   type: "student";
@@ -27,6 +27,31 @@ export interface Staff {
   photoUrl?: string;
 }
 
+export interface Administrator {
+    type: "administrator";
+    id: string;
+    fullName: string;
+    email: string;
+    workId: string;
+    courseCode: string; // Representing department
+    campusName: string;
+    passwordHash: string;
+    photoUrl?: string;
+}
+
+export interface Technician {
+    type: "technician";
+    id: string;
+    fullName: string;
+    email: string;
+    workId: string;
+    courseCode: string; // Representing department
+    campusName: string;
+    passwordHash: string;
+    photoUrl?: string;
+}
+
+
 // Mock database
 const users: User[] = [
   {
@@ -51,6 +76,28 @@ const users: User[] = [
     passwordHash: "password123",
     photoUrl: "https://picsum.photos/seed/staff-avatar/400/400"
   },
+  {
+    type: "administrator",
+    id: "adm-1",
+    fullName: "Admin User",
+    email: "admin@example.edu",
+    workId: "ADMIN01",
+    courseCode: "Administration",
+    campusName: "Main Campus",
+    passwordHash: "password123",
+    photoUrl: "https://picsum.photos/seed/admin-avatar/400/400"
+  },
+    {
+    type: "technician",
+    id: "tech-1",
+    fullName: "Tech Support",
+    email: "tech@example.edu",
+    workId: "TECH01",
+    courseCode: "IT Support",
+    campusName: "Main Campus",
+    passwordHash: "password123",
+    photoUrl: "https://picsum.photos/seed/tech-avatar/400/400"
+    }
 ];
 
 // Mock registration

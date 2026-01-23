@@ -28,7 +28,7 @@ export function Header() {
   const getInitials = () => {
     if(!user) return "U";
     if (user.type === 'student') return user.initials;
-    if (user.type === 'staff') {
+    if (user.type === 'staff' || user.type === 'administrator' || user.type === 'technician') {
       return user.fullName.split(' ').map(n => n[0]).join('').toUpperCase();
     }
     return "U";
