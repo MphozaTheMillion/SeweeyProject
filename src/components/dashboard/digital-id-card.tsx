@@ -25,7 +25,7 @@ function QRCodePlaceholder() {
             <rect width="16" height="16" x="192" y="144" fill="black" />
             <rect width="16" height="16" x="208" y="160" fill="black" />
             <rect width="16" height="16" x="160" y="160" fill="black" />
-            <rect width_=\"16\" height="16" x="112" y="128" fill="black" />
+            <rect width="16" height="16" x="112" y="128" fill="black" />
             <rect width="16" height="16" x="96" y="144" fill="black" />
             <rect width="16" height="16" x="80" y="112" fill="black" />
         </svg>
