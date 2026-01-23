@@ -10,10 +10,27 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/auth-context";
-import { ArrowRight, Lock, View } from "lucide-react";
+import { ArrowRight, Lock, View, Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 export default function DashboardPage() {
   const { user } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (user?.type === 'administrator') {
+      router.replace('/dashboard/verify');
+    }
+  }, [user, router]);
+  
+  if (user?.type === 'administrator') {
+      return (
+          <div className="flex h-screen items-center justify-center bg-background fixed inset-0">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+      );
+  }
 
   const hasCard = !!user?.photoUrl;
 
