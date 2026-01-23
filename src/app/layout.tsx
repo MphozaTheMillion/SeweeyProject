@@ -3,7 +3,7 @@ import { Providers } from "@/components/providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "CampusID",
+  title: "Unicard",
   description: "Create and manage digital student cards at an academic institution.",
 };
 

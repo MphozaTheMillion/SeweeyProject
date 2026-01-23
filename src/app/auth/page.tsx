@@ -11,7 +11,7 @@ export default function AuthPage() {
         <div className="mx-auto bg-primary/10 p-3 rounded-full mb-4">
             <LogIn className="w-8 h-8 text-primary" />
         </div>
-        <CardTitle className="font-headline">Welcome to CampusID</CardTitle>
+        <CardTitle className="font-headline">Welcome to Unicard</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <Button asChild size="lg" className="w-full font-semibold">

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import type { User } from "@/lib/auth";
-import { CampusLogo } from "@/components/icons/campus-logo";
+import { UnicardLogo } from "@/components/icons/unicard-logo";
 
 function QRCodePlaceholder() {
     return (
@@ -40,8 +40,8 @@ export function DigitalIdCard({ user }: { user: User }) {
     <div className="w-full max-w-sm rounded-2xl bg-gradient-to-br from-primary via-blue-800 to-indigo-900 text-primary-foreground shadow-2xl overflow-hidden font-sans">
       <header className="flex items-center justify-between p-4 bg-black/20">
         <div className="flex items-center gap-2">
-            <CampusLogo className="h-8 w-8 text-white"/>
-            <span className="font-bold text-lg tracking-wider">CAMPUSID</span>
+            <UnicardLogo className="h-8 w-8 text-white"/>
+            <span className="font-bold text-lg tracking-wider">UNICARD</span>
         </div>
         <span className="text-xs font-semibold uppercase bg-accent/80 text-accent-foreground px-2 py-1 rounded-md">
           {user.type}

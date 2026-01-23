@@ -10,66 +10,80 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/auth-context";
-import { ArrowRight, CreditCard, Users, View } from "lucide-react";
+import { ArrowRight, Lock, View } from "lucide-react";
 
 export default function DashboardPage() {
   const { user } = useAuth();
 
   const hasCard = !!user?.photoUrl;
 
-  const actions = [
-    {
-      title: hasCard ? "View Digital ID" : "Create Digital ID",
-      description: hasCard
-        ? "Access and display your official digital ID."
-        : "Complete your profile by creating your digital ID.",
-      href: hasCard ? "/dashboard/view" : "/dashboard/create",
-      icon: hasCard ? View : CreditCard,
-      cta: hasCard ? "View ID" : "Create ID",
-      userTypes: ["student", "staff"],
-    },
-    {
-      title: "Verify Users",
-      description: "Authenticate student and staff digital ID cards.",
-      href: "/dashboard/verify",
-      icon: Users,
-      cta: "Start Verifying",
-      userTypes: ["staff"],
-    },
-  ];
+  // Mocking the next available date for card creation for demonstration
+  const nextCreationDate = new Date("2026-11-23T00:00:00Z");
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-center">
-        <h1 className="text-lg font-semibold md:text-2xl font-headline">
-          Dashboard
+    <div className="flex flex-col gap-8">
+      <div>
+        <h1 className="text-3xl font-bold font-headline">
+          Welcome, {user?.type === "student" ? user.name : user.fullName}!
         </h1>
+        <p className="text-lg text-muted-foreground">
+          Manage your digital ID card from here.
+        </p>
       </div>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {actions
-          .filter(
-            (action) => user && action.userTypes.includes(user.type)
-          )
-          .map((action) => (
-            <Card key={action.title}>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">
-                  {action.title}
-                </CardTitle>
-                <action.icon className="h-5 w-5 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground mb-4">
-                  {action.description}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card
+          className={`p-6 flex flex-col justify-between ${
+            hasCard ? "bg-card" : "bg-card"
+          }`}
+        >
+          <div>
+            <div className={`mb-4 w-12 h-12 flex items-center justify-center rounded-lg ${hasCard ? "bg-muted" : "bg-primary/10"}`}>
+              <Lock className={`w-6 h-6 ${hasCard ? "text-muted-foreground" : "text-primary"}`} />
+            </div>
+            <h2 className="text-xl font-semibold mb-1">Create Digital Card</h2>
+            {hasCard ? (
+              <>
+                <p className="text-sm font-medium text-muted-foreground">Unavailable</p>
+                <p className="text-sm text-muted-foreground mt-4">
+                  You can create a new card on{" "}
+                  {nextCreationDate.toLocaleDateString("en-US", {
+                    month: "long",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+                  .
                 </p>
-                <Button asChild className="w-full sm:w-auto">
-                  <Link href={action.href}>
-                    {action.cta} <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
+              </>
+            ) : (
+                <>
+                    <p className="text-muted-foreground mb-4">Complete your profile by creating your digital ID.</p>
+                     <Button asChild className="w-full sm:w-auto mt-auto">
+                        <Link href="/dashboard/create">
+                            Create ID <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
+                    </Button>
+                </>
+            )}
+          </div>
+          {!hasCard && <div className="mt-auto"/> /* to push button to bottom */}
+        </Card>
+        
+        <Link href={hasCard ? "/dashboard/view" : "#"} className={`block ${!hasCard ? 'opacity-50 cursor-not-allowed' : ''}`}>
+          <Card className="p-6 h-full group hover:border-primary transition-colors bg-card">
+            <div className="flex justify-between items-start">
+              <div className="mb-4 w-12 h-12 flex items-center justify-center rounded-lg bg-primary/10">
+                <View className="w-6 h-6 text-primary" />
+              </div>
+              <ArrowRight className="text-muted-foreground group-hover:translate-x-1 transition-transform" />
+            </div>
+            <h2 className="text-xl font-semibold mb-1">View Digital Card</h2>
+            <p className="text-muted-foreground mb-4">Display your current ID.</p>
+            <p className="text-sm text-muted-foreground">
+              Display your existing digital ID card. You can show this card for
+              verification on campus.
+            </p>
+          </Card>
+        </Link>
       </div>
     </div>
   );
