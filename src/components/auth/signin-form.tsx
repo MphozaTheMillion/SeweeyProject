@@ -35,16 +35,24 @@ const studentSchema = z.object({
   studentNumber: z.string().min(1, "Student number is required"),
   email: z.string().email("Invalid email"),
   password: z.string().min(6, "Password must be at least 6 characters"),
+  confirmPassword: z.string(),
   courseCode: z.string().min(1, "Course code is required"),
   campusName: z.string().min(1, "Campus name is required"),
+}).refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
 });
 
 const staffSchema = z.object({
   fullName: z.string().min(1, "Full name is required"),
   email: z.string().email("Invalid email"),
   password: z.string().min(6, "Password must be at least 6 characters"),
+  confirmPassword: z.string(),
   courseCode: z.string().min(1, "Department is required"),
   campusName: z.string().min(1, "Campus name is required"),
+}).refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
 });
 
 const adminAndTechSchema = z.object({
@@ -78,6 +86,7 @@ export function SignInForm() {
         studentNumber: "",
         email: "",
         password: "",
+        confirmPassword: "",
         courseCode: "",
         campusName: "",
     },
@@ -89,6 +98,7 @@ export function SignInForm() {
         fullName: "",
         email: "",
         password: "",
+        confirmPassword: "",
         courseCode: "",
         campusName: "",
     },
@@ -130,11 +140,13 @@ export function SignInForm() {
   }
 
   async function onStudentSubmit(values: StudentFormValues) {
-    await handleRegistration({ type: 'student', ...values }, values.password);
+    const { confirmPassword, ...rest } = values;
+    await handleRegistration({ type: 'student', ...rest }, values.password);
   }
 
   async function onStaffSubmit(values: StaffFormValues) {
-    await handleRegistration({ type: 'staff', ...values }, values.password);
+    const { confirmPassword, ...rest } = values;
+    await handleRegistration({ type: 'staff', ...rest }, values.password);
   }
 
   async function onAdminAndTechSubmit(values: AdminAndTechFormValues) {
@@ -182,7 +194,10 @@ export function SignInForm() {
                     <FormField control={studentForm.control} name="courseCode" render={({ field }) => (<FormItem><FormLabel>Course Code</FormLabel><FormControl><Input placeholder="CS101" {...field} /></FormControl><FormMessage /></FormItem>)} />
                     <FormField control={studentForm.control} name="campusName" render={({ field }) => (<FormItem><FormLabel>Campus Name</FormLabel><FormControl><Input placeholder="Main Campus" {...field} /></FormControl><FormMessage /></FormItem>)} />
                 </div>
-                <FormField control={studentForm.control} name="password" render={({ field }) => (<FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <FormField control={studentForm.control} name="password" render={({ field }) => (<FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                    <FormField control={studentForm.control} name="confirmPassword" render={({ field }) => (<FormItem><FormLabel>Confirm Password</FormLabel><FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                </div>
                 <Button type="submit" className="w-full font-bold" disabled={isLoading}>{isLoading ? <Loader2 className="animate-spin" /> : "Submit"}</Button>
               </form>
             </Form>
@@ -196,7 +211,10 @@ export function SignInForm() {
                     <FormField control={staffForm.control} name="courseCode" render={({ field }) => (<FormItem><FormLabel>Department</FormLabel><FormControl><Input placeholder="Computer Science" {...field} /></FormControl><FormMessage /></FormItem>)} />
                     <FormField control={staffForm.control} name="campusName" render={({ field }) => (<FormItem><FormLabel>Campus Name</FormLabel><FormControl><Input placeholder="Main Campus" {...field} /></FormControl><FormMessage /></FormItem>)} />
                 </div>
-                <FormField control={staffForm.control} name="password" render={({ field }) => (<FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <FormField control={staffForm.control} name="password" render={({ field }) => (<FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                    <FormField control={staffForm.control} name="confirmPassword" render={({ field }) => (<FormItem><FormLabel>Confirm Password</FormLabel><FormControl><Input type="password" placeholder="••••••••" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                </div>
                 <Button type="submit" className="w-full font-bold" disabled={isLoading}>{isLoading ? <Loader2 className="animate-spin" /> : "Submit"}</Button>
               </form>
             </Form>
