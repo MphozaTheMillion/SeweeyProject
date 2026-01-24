@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import type { Student } from "@/lib/auth";
 import { getAllStudents, suspendStudent, revokeStudent, reactivateStudent } from "@/lib/auth";
 import {
@@ -11,18 +11,20 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import { Loader2, UserPlus, BadgeCheck, Ban, Trash2 } from "lucide-react";
+import { Loader2, UserPlus, BadgeCheck, Ban, Trash2, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { AddStudentForm } from "./add-student-form";
 import { useToast } from "@/hooks/use-toast";
+import { Input } from "@/components/ui/input";
 
 type GroupedStudents = Record<string, Record<string, Student[]>>;
 
 export function UserList() {
-    const [groupedStudents, setGroupedStudents] = useState<GroupedStudents>({});
+    const [allStudents, setAllStudents] = useState<Student[]>([]);
+    const [searchQuery, setSearchQuery] = useState("");
     const [isLoading, setIsLoading] = useState(true);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const { toast } = useToast();
@@ -30,43 +32,8 @@ export function UserList() {
     const fetchStudents = async () => {
         setIsLoading(true);
         try {
-            const allStudents = await getAllStudents();
-
-            const yearOrder: Student['yearOfStudy'][] = ["First Year", "Second Year", "Third Year", "Fourth Year"];
-
-            const grouped = allStudents.reduce((acc, student) => {
-                const { yearOfStudy, department } = student;
-                if (!acc[yearOfStudy]) {
-                    acc[yearOfStudy] = {};
-                }
-                if (!acc[yearOfStudy][department]) {
-                    acc[yearOfStudy][department] = [];
-                }
-                acc[yearOfStudy][department].push(student);
-                return acc;
-            }, {} as GroupedStudents);
-
-            // Sort departments alphabetically within each year
-            for (const year in grouped) {
-                const departments = grouped[year];
-                const sortedDepartments = Object.keys(departments)
-                    .sort()
-                    .reduce((acc, key) => {
-                        acc[key] = departments[key];
-                        return acc;
-                    }, {} as Record<string, Student[]>);
-                grouped[year] = sortedDepartments;
-            }
-            
-            // Sort the years according to yearOrder
-            const sortedGrouped = yearOrder.reduce((acc, year) => {
-                if (grouped[year]) {
-                    acc[year] = grouped[year];
-                }
-                return acc;
-            }, {} as GroupedStudents);
-
-            setGroupedStudents(sortedGrouped);
+            const students = await getAllStudents();
+            setAllStudents(students);
         } catch (error) {
             toast({
                 variant: "destructive",
@@ -81,6 +48,80 @@ export function UserList() {
     useEffect(() => {
         fetchStudents();
     }, []);
+
+    const groupedStudents = useMemo(() => {
+        if (!searchQuery) {
+            // When search is empty, group all students
+             const allGrouped = allStudents.reduce((acc, student) => {
+                const { yearOfStudy, department } = student;
+                if (!acc[yearOfStudy]) acc[yearOfStudy] = {};
+                if (!acc[yearOfStudy][department]) acc[yearOfStudy][department] = [];
+                acc[yearOfStudy][department].push(student);
+                return acc;
+            }, {} as GroupedStudents);
+             const yearOrder: Student['yearOfStudy'][] = ["First Year", "Second Year", "Third Year", "Fourth Year"];
+             return yearOrder.reduce((acc, year) => {
+                if (allGrouped[year]) {
+                    const departments = allGrouped[year];
+                    const sortedDepartments = Object.keys(departments).sort().reduce((depAcc, key) => {
+                        depAcc[key] = departments[key];
+                        return depAcc;
+                    }, {} as Record<string, Student[]>);
+                    acc[year] = sortedDepartments;
+                }
+                return acc;
+            }, {} as GroupedStudents);
+        }
+
+
+        const filtered = allStudents.filter(student => {
+            const query = searchQuery.toLowerCase();
+            return (
+                student.name.toLowerCase().includes(query) ||
+                student.studentNumber.toLowerCase().includes(query) ||
+                student.department.toLowerCase().includes(query) ||
+                student.yearOfStudy.toLowerCase().includes(query) ||
+                student.status.toLowerCase().includes(query)
+            );
+        });
+
+        const yearOrder: Student['yearOfStudy'][] = ["First Year", "Second Year", "Third Year", "Fourth Year"];
+
+        const grouped = filtered.reduce((acc, student) => {
+            const { yearOfStudy, department } = student;
+            if (!acc[yearOfStudy]) {
+                acc[yearOfStudy] = {};
+            }
+            if (!acc[yearOfStudy][department]) {
+                acc[yearOfStudy][department] = [];
+            }
+            acc[yearOfStudy][department].push(student);
+            return acc;
+        }, {} as GroupedStudents);
+
+        // Sort departments alphabetically within each year
+        for (const year in grouped) {
+            const departments = grouped[year];
+            const sortedDepartments = Object.keys(departments)
+                .sort()
+                .reduce((acc, key) => {
+                    acc[key] = departments[key];
+                    return acc;
+                }, {} as Record<string, Student[]>);
+            grouped[year] = sortedDepartments;
+        }
+        
+        // Sort the years according to yearOrder
+        const sortedGrouped = yearOrder.reduce((acc, year) => {
+            if (grouped[year]) {
+                acc[year] = grouped[year];
+            }
+            return acc;
+        }, {} as GroupedStudents);
+        
+        return sortedGrouped;
+
+    }, [allStudents, searchQuery]);
     
     const handleAction = async (action: (studentId: string) => Promise<any>, studentId: string, successMessage: string) => {
         try {
@@ -99,12 +140,24 @@ export function UserList() {
         Revoked: 'destructive'
     }
 
+    const hasStudents = useMemo(() => allStudents.length > 0, [allStudents]);
+    const hasSearchResults = useMemo(() => Object.keys(groupedStudents).length > 0 || searchQuery === '', [groupedStudents, searchQuery]);
+
     return (
         <>
-            <div className="flex justify-end mb-4">
+            <div className="flex flex-col sm:flex-row justify-between items-center gap-4 mb-4">
+                 <div className="relative w-full sm:max-w-xs">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                        placeholder="Search by name, dept, year..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="pl-10 w-full"
+                    />
+                </div>
                  <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
                     <DialogTrigger asChild>
-                        <Button>
+                        <Button className="w-full sm:w-auto">
                             <UserPlus className="mr-2" />
                             Add Student
                         </Button>
@@ -125,7 +178,7 @@ export function UserList() {
                  <div className="flex items-center justify-center py-20">
                     <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
                  </div>
-            ) : Object.keys(groupedStudents).length > 0 ? (
+            ) : hasSearchResults && hasStudents ? (
                 <div className="space-y-10">
                     {Object.entries(groupedStudents).map(([year, departments]) => (
                         <div key={year}>
@@ -187,8 +240,8 @@ export function UserList() {
             ) : (
                 <div className="border rounded-lg bg-card shadow-sm">
                     <div className="flex flex-col items-center justify-center h-60 text-center">
-                        <p className="text-muted-foreground">No students found.</p>
-                        <p className="text-sm text-muted-foreground">Click "Add Student" to get started.</p>
+                        <p className="text-muted-foreground">{hasStudents ? "No students match your search." : "No students found."}</p>
+                        {!hasStudents && <p className="text-sm text-muted-foreground">Click "Add Student" to get started.</p>}
                     </div>
                 </div>
             )}
