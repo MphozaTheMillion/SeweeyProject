@@ -32,7 +32,6 @@ import Link from "next/link";
 const loginSchema = z.object({
   email: z.string().email({ message: "Invalid email address." }),
   password: z.string().min(1, { message: "Password is required." }),
-  workId: z.string().optional(),
 });
 
 export function LoginForm() {
@@ -47,33 +46,15 @@ export function LoginForm() {
     defaultValues: {
       email: "",
       password: "",
-      workId: "",
     },
   });
 
   async function onSubmit(values: z.infer<typeof loginSchema>) {
-    if (activeTab === "administrator" && !values.workId) {
-      form.setError("workId", {
-        type: "manual",
-        message: "Work ID is required.",
-      });
-      return;
-    }
-
     setIsLoading(true);
     try {
       const user = await loginUser(values.email, values.password, activeTab);
       
       if (user) {
-         if (user.type === "administrator" && user.workId !== values.workId) {
-            toast({
-              variant: "destructive",
-              title: "Login Failed",
-              description: "Invalid credentials.",
-            });
-            return;
-          }
-
         login(user);
         toast({
           title: "Login Successful",
@@ -164,25 +145,6 @@ export function LoginForm() {
                     </FormItem>
                   )}
                 />
-                {activeTab === 'administrator' && (
-                  <FormField
-                    control={form.control}
-                    name="workId"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Work ID</FormLabel>
-                        <FormControl>
-                          <Input
-                            placeholder="Your Work ID"
-                            {...field}
-                            disabled={isLoading}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                )}
                 <Button type="submit" className="w-full font-bold" disabled={isLoading}>
                   {isLoading ? (
                     <Loader2 className="animate-spin" />
