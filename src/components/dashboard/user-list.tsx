@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import type { Student } from "@/lib/auth";
-import { getAllStudents, suspendStudent, revokeStudent, reactivateStudent } from "@/lib/auth";
+import { getStudentsByAdminId, suspendStudent, revokeStudent, reactivateStudent } from "@/lib/auth";
 import {
     Table,
     TableBody,
@@ -19,10 +19,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { AddStudentForm } from "./add-student-form";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
+import { useAuth } from "@/context/auth-context";
 
 type GroupedStudents = Record<string, Record<string, Student[]>>;
 
 export function UserList() {
+    const { user } = useAuth();
     const [allStudents, setAllStudents] = useState<Student[]>([]);
     const [searchQuery, setSearchQuery] = useState("");
     const [isLoading, setIsLoading] = useState(true);
@@ -30,9 +32,14 @@ export function UserList() {
     const { toast } = useToast();
 
     const fetchStudents = async () => {
+        if (!user || user.type !== 'administrator') {
+            setAllStudents([]);
+            setIsLoading(false);
+            return;
+        }
         setIsLoading(true);
         try {
-            const students = await getAllStudents();
+            const students = await getStudentsByAdminId(user.id);
             setAllStudents(students);
         } catch (error) {
             toast({
@@ -46,8 +53,10 @@ export function UserList() {
     };
 
     useEffect(() => {
-        fetchStudents();
-    }, []);
+        if (user) {
+            fetchStudents();
+        }
+    }, [user]);
 
     const groupedStudents = useMemo(() => {
         if (!searchQuery) {

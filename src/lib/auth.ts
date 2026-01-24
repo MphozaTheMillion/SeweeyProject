@@ -17,6 +17,7 @@ export interface Student {
   lastLogin?: string;
   status: 'Pending' | 'Active' | 'Suspended' | 'Revoked';
   activationToken: string | null;
+  administratorId: string;
 }
 
 export interface Administrator {
@@ -60,6 +61,7 @@ let users: User[] = [
     status: 'Active',
     activationToken: null,
     lastLogin: '2026-01-23T04:36:00Z',
+    administratorId: 'adm-1',
   },
   {
     type: 'student',
@@ -74,6 +76,7 @@ let users: User[] = [
     status: 'Pending',
     activationToken: 'dummy-token-12345',
     lastLogin: undefined,
+    administratorId: 'adm-1',
   },
    {
     type: 'student',
@@ -89,13 +92,15 @@ let users: User[] = [
     status: 'Suspended',
     activationToken: null,
     lastLogin: '2026-01-20T11:00:00Z',
+    administratorId: 'adm-1',
   },
 ];
 
 // --- Admin Functions ---
 
 export async function addStudent(
-  studentData: Omit<Student, 'id' | 'status' | 'activationToken' | 'type'>
+  studentData: Omit<Student, 'id' | 'status' | 'activationToken' | 'type' | 'administratorId'>,
+  administratorId: string
 ): Promise<Student> {
   await new Promise(resolve => setTimeout(resolve, 500));
   if (users.some(u => u.email === studentData.email)) {
@@ -107,6 +112,7 @@ export async function addStudent(
     type: 'student',
     status: 'Pending',
     activationToken: `token-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+    administratorId,
   };
   users.push(newStudent);
   return newStudent;
@@ -230,7 +236,7 @@ export async function getStudentByToken(token: string): Promise<Student | null> 
 }
 
 // Mock get all users for admin
-export async function getAllStudents(): Promise<Student[]> {
+export async function getStudentsByAdminId(adminId: string): Promise<Student[]> {
     await new Promise((resolve) => setTimeout(resolve, 500));
-    return users.filter(u => u.type === 'student') as Student[];
+    return users.filter(u => u.type === 'student' && u.administratorId === adminId) as Student[];
 }

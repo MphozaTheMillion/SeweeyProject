@@ -19,6 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
 import { addStudent } from "@/lib/auth";
+import { useAuth } from "@/context/auth-context";
 
 const formSchema = z.object({
   name: z.string().min(1, "Full name is required"),
@@ -38,6 +39,7 @@ interface AddStudentFormProps {
 export function AddStudentForm({ onSuccess }: AddStudentFormProps) {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const { user } = useAuth();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -53,8 +55,17 @@ export function AddStudentForm({ onSuccess }: AddStudentFormProps) {
 
   async function onSubmit(values: FormValues) {
     setIsLoading(true);
+    if (!user || user.type !== 'administrator') {
+        toast({
+            variant: "destructive",
+            title: "Not authorized",
+            description: "You must be an administrator to perform this action.",
+        });
+        setIsLoading(false);
+        return;
+    }
     try {
-      const newStudent = await addStudent(values);
+      const newStudent = await addStudent(values, user.id);
       toast({
         title: "Student Added",
         description: `${newStudent.name} has been added. An activation link will be sent to ${newStudent.email}.`,
