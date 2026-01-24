@@ -28,7 +28,20 @@ export function UserList() {
     const fetchStudents = async () => {
         setIsLoading(true);
         const allStudents = await getAllStudents();
-        const sorted = allStudents.sort((a, b) => (b.lastLogin || '').localeCompare(a.lastLogin || ''));
+        const yearOrder = {
+            "First Year": 1,
+            "Second Year": 2,
+            "Third Year": 3,
+            "Fourth Year": 4,
+        };
+
+        const sorted = allStudents.sort((a, b) => {
+            const yearComparison = (yearOrder[a.yearOfStudy] || 0) - (yearOrder[b.yearOfStudy] || 0);
+            if (yearComparison !== 0) {
+                return yearComparison;
+            }
+            return a.department.localeCompare(b.department);
+        });
         setStudents(sorted);
         setIsLoading(false);
     };
