@@ -22,7 +22,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/context/auth-context";
 import { loginUser } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
@@ -40,7 +40,7 @@ export function LoginForm() {
   const { login } = useAuth();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState("student");
+  const [activeTab, setActiveTab] = useState<"student" | "administrator">("student");
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -52,10 +52,7 @@ export function LoginForm() {
   });
 
   async function onSubmit(values: z.infer<typeof loginSchema>) {
-    if (
-      (activeTab === "administrator" || activeTab === "technician") &&
-      !values.workId
-    ) {
+    if (activeTab === "administrator" && !values.workId) {
       form.setError("workId", {
         type: "manual",
         message: "Work ID is required.",
@@ -65,19 +62,10 @@ export function LoginForm() {
 
     setIsLoading(true);
     try {
-      const user = await loginUser(values.email, values.password);
+      const user = await loginUser(values.email, values.password, activeTab);
+      
       if (user) {
-        if (user.type !== activeTab) {
-          toast({
-            variant: "destructive",
-            title: "Login Error",
-            description: `Please log in under the '${user.type}' tab.`,
-          });
-          return;
-        }
-
-        if (user.type === "administrator" || user.type === "technician") {
-          if (user.workId !== values.workId) {
+         if (user.type === "administrator" && user.workId !== values.workId) {
             toast({
               variant: "destructive",
               title: "Login Failed",
@@ -85,7 +73,6 @@ export function LoginForm() {
             });
             return;
           }
-        }
 
         login(user);
         toast({
@@ -112,9 +99,6 @@ export function LoginForm() {
     }
   }
 
-  const isWorkIdRequired =
-    activeTab === "administrator" || activeTab === "technician";
-
   return (
     <Card className="w-full max-w-md">
       <CardHeader className="text-center">
@@ -133,16 +117,14 @@ export function LoginForm() {
           defaultValue="student"
           className="w-full"
           onValueChange={(value) => {
-            setActiveTab(value);
+            setActiveTab(value as "student" | "administrator");
             form.clearErrors();
             form.reset();
           }}
         >
-          <TabsList className="grid w-full grid-cols-2 md:grid-cols-4">
+          <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="student">Student</TabsTrigger>
-            <TabsTrigger value="staff">Staff</TabsTrigger>
-            <TabsTrigger value="administrator">Admin</TabsTrigger>
-            <TabsTrigger value="technician">Technician</TabsTrigger>
+            <TabsTrigger value="administrator">Administrator</TabsTrigger>
           </TabsList>
           <div className="pt-6">
             <Form {...form}>
@@ -182,7 +164,7 @@ export function LoginForm() {
                     </FormItem>
                   )}
                 />
-                {isWorkIdRequired && (
+                {activeTab === 'administrator' && (
                   <FormField
                     control={form.control}
                     name="workId"
@@ -210,11 +192,8 @@ export function LoginForm() {
                 </Button>
               </form>
             </Form>
-            <p className="text-center text-sm text-muted-foreground mt-6">
-              Don't have an account?{" "}
-              <Button variant="link" asChild className="p-0 h-auto">
-                <Link href="/auth/signin">Sign In</Link>
-              </Button>
+             <p className="text-center text-sm text-muted-foreground mt-6">
+              New student? Check your email for an activation link.
             </p>
           </div>
         </Tabs>

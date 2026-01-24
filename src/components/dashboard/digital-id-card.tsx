@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import type { User } from "@/lib/auth";
+import type { Student } from "@/lib/auth";
 import { UnicardLogo } from "@/components/icons/unicard-logo";
 
 function QRCodePlaceholder() {
@@ -33,8 +33,7 @@ function QRCodePlaceholder() {
 }
 
 
-export function DigitalIdCard({ user }: { user: User }) {
-  const isStudent = user.type === "student";
+export function DigitalIdCard({ user }: { user: Student }) {
 
   return (
     <div className="w-full max-w-sm rounded-2xl bg-gradient-to-br from-primary via-blue-800 to-indigo-900 text-primary-foreground shadow-2xl overflow-hidden font-sans">
@@ -64,10 +63,10 @@ export function DigitalIdCard({ user }: { user: User }) {
           </div>
           <div className="space-y-1 text-center sm:text-left">
             <p className="text-2xl font-bold leading-tight">
-              {isStudent ? user.name : user.fullName}
+              {user.name}
             </p>
             <p className="text-base text-white/80">
-              {user.type === 'student' ? user.studentNumber : user.type === 'staff' ? user.courseCode : user.type === 'administrator' || user.type === 'technician' ? user.workId : ''}
+              {user.studentNumber}
             </p>
           </div>
         </div>
@@ -75,20 +74,13 @@ export function DigitalIdCard({ user }: { user: User }) {
         <div className="mt-6 grid grid-cols-5 gap-4 items-center">
             <div className="col-span-3 space-y-3 text-sm">
                 <div className="grid grid-cols-3">
-                    <span className="font-semibold text-white/70 col-span-1">Initials</span>
-                    <span className="col-span-2">{isStudent ? user.initials : user.fullName.split(' ').map(n=>n[0]).join('.').toUpperCase()}</span>
+                    <span className="font-semibold text-white/70 col-span-1">Department</span>
+                    <span className="col-span-2">{user.department}</span>
                 </div>
-                {user.type === 'student' ? (
-                  <div className="grid grid-cols-3">
-                      <span className="font-semibold text-white/70 col-span-1">Course</span>
-                      <span className="col-span-2">{user.courseCode}</span>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-3">
-                      <span className="font-semibold text-white/70 col-span-1">Department</span>
-                      <span className="col-span-2">{user.courseCode}</span>
-                  </div>
-                )}
+                 <div className="grid grid-cols-3">
+                    <span className="font-semibold text-white/70 col-span-1">Year</span>
+                    <span className="col-span-2">{user.yearOfStudy}</span>
+                </div>
                  <div className="grid grid-cols-3">
                     <span className="font-semibold text-white/70 col-span-1">Campus</span>
                     <span className="col-span-2">{user.campusName}</span>

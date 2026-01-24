@@ -1,25 +1,38 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { DigitalIdCard } from "@/components/dashboard/digital-id-card";
 import { useAuth } from "@/context/auth-context";
-import { Loader2 } from "lucide-react";
+import { Loader2, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import type { Student } from "@/lib/auth";
 
 export default function ViewCardPage() {
   const { user, isLoading } = useAuth();
   const router = useRouter();
+  const cardRef = useRef<HTMLDivElement>(null);
+
 
   useEffect(() => {
     if (!isLoading && user && !user.photoUrl) {
-      // If the card hasn't been created, redirect to the creation page.
       router.replace("/dashboard/create");
     }
   }, [user, isLoading, router]);
+  
+  const handleDownload = () => {
+    if (user?.photoUrl) {
+      const link = document.createElement('a');
+      link.href = user.photoUrl;
+      link.download = `digital-id-${user.id}.jpg`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  };
 
-  if (isLoading || !user) {
+  if (isLoading || !user || user.type !== 'student') {
     return (
       <div className="flex flex-1 items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -28,7 +41,6 @@ export default function ViewCardPage() {
   }
 
   if (!user.photoUrl) {
-    // This state is temporary until redirection happens.
     return (
         <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
             <p className="text-muted-foreground">You haven't created your ID card yet.</p>
@@ -40,8 +52,14 @@ export default function ViewCardPage() {
   }
 
   return (
-    <div className="flex flex-col items-center justify-start py-8">
-      <DigitalIdCard user={user} />
+    <div className="flex flex-col items-center justify-start gap-6 py-8">
+      <div ref={cardRef}>
+        <DigitalIdCard user={user as Student} />
+      </div>
+      <Button onClick={handleDownload}>
+        <Download className="mr-2 h-4 w-4" />
+        Download ID
+      </Button>
     </div>
   );
 }

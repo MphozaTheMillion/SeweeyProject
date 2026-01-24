@@ -27,8 +27,8 @@ export function Header() {
   
   const getInitials = () => {
     if(!user) return "U";
-    if (user.type === 'student') return user.initials;
-    if (user.type === 'staff' || user.type === 'administrator' || user.type === 'technician') {
+    if (user.type === 'student') return user.name.split(' ').map(n => n[0]).join('').toUpperCase();
+    if (user.type === 'administrator') {
       return user.fullName.split(' ').map(n => n[0]).join('').toUpperCase();
     }
     return "U";
@@ -47,7 +47,7 @@ export function Header() {
         {isAdmin ? (
             <Link href="/dashboard/verify" className="text-foreground font-medium flex items-center gap-2">
               <ShieldCheck className="w-4 h-4" />
-              User Management
+              Student Management
             </Link>
         ) : (
             <>

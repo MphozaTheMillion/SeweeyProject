@@ -18,7 +18,7 @@ export default function Home() {
           Your digital identity for a seamless campus experience.
         </p>
         <Button asChild size="lg" className="mt-8 font-bold text-lg">
-          <Link href="/auth">Get Started</Link>
+          <Link href="/auth/login">Get Started</Link>
         </Button>
       </div>
     </main>

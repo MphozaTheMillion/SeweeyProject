@@ -1,242 +1,207 @@
 // This file mocks a user database and authentication logic.
 // In a real application, this would be replaced with a proper authentication service.
 
-export type User = Student | Staff | Administrator | Technician;
+export type User = Student | Administrator;
 
 export interface Student {
-  type: "student";
+  type: 'student';
   id: string;
   name: string;
-  initials: string;
   studentNumber: string;
   email: string;
-  courseCode: string;
+  department: string;
   campusName: string;
-  passwordHash: string; // In a real app, never store plain text passwords
+  yearOfStudy: 'First Year' | 'Second Year' | 'Third Year' | 'Fourth Year';
+  passwordHash?: string; // Optional until student activates account
   photoUrl?: string;
   lastLogin?: string;
-  cardStatus?: 'Active' | 'No Card';
+  status: 'Pending' | 'Active' | 'Suspended' | 'Revoked';
+  activationToken: string | null;
 }
 
-export interface Staff {
-  type: "staff";
+export interface Administrator {
+  type: 'administrator';
   id: string;
   fullName: string;
   email: string;
-  courseCode: string; // Representing department
+  workId: string;
+  department: string;
   campusName: string;
   passwordHash: string;
   photoUrl?: string;
   lastLogin?: string;
-  cardStatus?: 'Active' | 'No Card';
 }
-
-export interface Administrator {
-    type: "administrator";
-    id: string;
-    fullName: string;
-    email: string;
-    workId: string;
-    courseCode: string; // Representing department
-    campusName: string;
-    passwordHash: string;
-    photoUrl?: string;
-    lastLogin?: string;
-    cardStatus?: 'Active' | 'No Card';
-}
-
-export interface Technician {
-    type: "technician";
-    id: string;
-    fullName: string;
-    email: string;
-    workId: string;
-    courseCode: string; // Representing department
-    campusName: string;
-    passwordHash: string;
-    photoUrl?: string;
-    lastLogin?: string;
-    cardStatus?: 'Active' | 'No Card';
-}
-
 
 // Mock database
-const users: User[] = [
+let users: User[] = [
   {
-    type: "student",
-    id: "std-1",
-    name: "Jane Doe",
-    initials: "J.D.",
-    studentNumber: "20240001",
-    email: "student@example.edu",
-    courseCode: "CS101",
-    campusName: "Main Campus",
-    passwordHash: "password123", // For demo purposes
-    photoUrl: "https://picsum.photos/seed/user-avatar/400/400",
-    lastLogin: "2026-01-23T04:36:00Z",
-    cardStatus: "Active",
+    type: 'administrator',
+    id: 'adm-1',
+    fullName: 'Admin User',
+    email: 'admin@example.edu',
+    workId: 'ADMIN01',
+    department: 'Administration',
+    campusName: 'Main Campus',
+    passwordHash: 'password123',
+    photoUrl: 'https://picsum.photos/seed/admin-avatar/400/400',
+    lastLogin: '2026-01-23T05:44:00Z',
   },
   {
-    type: "staff",
-    id: "stf-1",
-    fullName: "Dr. Alan Smith",
-    email: "staff@example.edu",
-    courseCode: "Computer Science",
-    campusName: "Main Campus",
-    passwordHash: "password123",
-    photoUrl: "https://picsum.photos/seed/staff-avatar/400/400",
-    lastLogin: "2026-01-23T01:13:00Z",
-    cardStatus: "Active",
+    type: 'student',
+    id: 'std-1',
+    name: 'Jane Doe',
+    studentNumber: '20240001',
+    email: 'student@example.edu',
+    department: 'Computer Science',
+    campusName: 'Main Campus',
+    yearOfStudy: 'Third Year',
+    passwordHash: 'password123',
+    photoUrl: 'https://picsum.photos/seed/user-avatar/400/400',
+    status: 'Active',
+    activationToken: null,
+    lastLogin: '2026-01-23T04:36:00Z',
   },
   {
-    type: "administrator",
-    id: "adm-1",
-    fullName: "Admin User",
-    email: "admin@example.edu",
-    workId: "ADMIN01",
-    courseCode: "Administration",
-    campusName: "Main Campus",
-    passwordHash: "password123",
-    photoUrl: "https://picsum.photos/seed/admin-avatar/400/400",
-    lastLogin: "2026-01-23T05:44:00Z",
-    cardStatus: "Active",
+    type: 'student',
+    id: 'std-2',
+    name: 'John Smith',
+    studentNumber: '20230002',
+    email: 'john.smith@example.edu',
+    department: 'Graphic Design',
+    campusName: 'Arcadia Campus',
+    yearOfStudy: 'Second Year',
+    passwordHash: undefined,
+    status: 'Pending',
+    activationToken: 'dummy-token-12345',
+    lastLogin: undefined,
   },
-    {
-    type: "technician",
-    id: "tech-1",
-    fullName: "Tech Support",
-    email: "tech@example.edu",
-    workId: "TECH01",
-    courseCode: "IT Support",
-    campusName: "Main Campus",
-    passwordHash: "password123",
-    photoUrl: "https://picsum.photos/seed/tech-avatar/400/400",
-    lastLogin: "2025-11-24T02:28:00Z",
-    cardStatus: "Active",
-    },
-    {
-        type: "technician",
-        id: "tech-2",
-        fullName: "Humphrey Mphaphudi",
-        email: "humphreymphaphudi@outlook.com",
-        workId: "TECH02",
-        courseCode: "IT Support",
-        campusName: "Main Campus",
-        passwordHash: "password123",
-        lastLogin: "2025-11-24T02:28:00Z",
-        cardStatus: "No Card",
-    },
-    {
-        type: "administrator",
-        id: "adm-2",
-        fullName: "Jaden Smith",
-        email: "jadensmith@outlook.com",
-        workId: "ADMIN02",
-        courseCode: "Administration",
-        campusName: "Main Campus",
-        passwordHash: "password123",
-        lastLogin: "2025-11-24T10:50:00Z",
-        cardStatus: "No Card",
-    },
-    {
-        type: "student",
-        id: "std-2",
-        name: "Molatelo Sebola",
-        initials: "M.S.",
-        studentNumber: "212980571",
-        email: "212980571@tut4life.ac.za",
-        courseCode: "IS201",
-        campusName: "Pretoria Campus",
-        passwordHash: "password123",
-        lastLogin: "2025-12-08T20:42:00Z",
-        cardStatus: "No Card",
-    },
-    {
-        type: "staff",
-        id: "stf-2",
-        fullName: "Mpho Mphaphudi",
-        email: "mphomphaphudi@outlook.com",
-        courseCode: "Business",
-        campusName: "Main Campus",
-        passwordHash: "password123",
-        lastLogin: "2026-01-23T01:13:00Z",
-        cardStatus: "No Card",
-    },
-    {
-        type: "student",
-        id: "std-3",
-        name: "Mpho Mphaphudi",
-        initials: "M.M.",
-        studentNumber: "222655137",
-        email: "222655137@tut4life.ac.za",
-        courseCode: "GD101",
-        campusName: "Arcadia Campus",
-        passwordHash: "password123",
-        photoUrl: "https://picsum.photos/seed/student-avatar2/400/400",
-        lastLogin: "2026-01-23T04:36:00Z",
-        cardStatus: "Active",
-    },
-    {
-        type: "administrator",
-        id: "adm-3",
-        fullName: "Uncle Sewwyyy",
-        email: "unclesewwyyy@outlook.com",
-        workId: "ADMIN03",
-        courseCode: "Management",
-        campusName: "Main Campus",
-        passwordHash: "password123",
-        lastLogin: "2026-01-23T05:44:00Z",
-        cardStatus: "No Card",
-    }
+   {
+    type: 'student',
+    id: 'std-3',
+    name: 'Mpho Mphaphudi',
+    studentNumber: '222655137',
+    email: '222655137@tut4life.ac.za',
+    department: 'Visual Communication',
+    campusName: 'Arcadia Campus',
+    yearOfStudy: 'Fourth Year',
+    passwordHash: 'password123',
+    photoUrl: "https://picsum.photos/seed/student-avatar2/400/400",
+    status: 'Suspended',
+    activationToken: null,
+    lastLogin: '2026-01-20T11:00:00Z',
+  },
 ];
 
-// Mock registration
-export async function registerUser(
-  userData: Omit<User, "id" | "passwordHash" | "lastLogin" | "cardStatus">,
-  password: string
-): Promise<User> {
-  await new Promise((resolve) => setTimeout(resolve, 500)); // Simulate network delay
-  
-  const existingUser = users.find((u) => u.email === userData.email);
-  if (existingUser) {
-    throw new Error("User with this email already exists.");
+// --- Admin Functions ---
+
+export async function addStudent(
+  studentData: Omit<Student, 'id' | 'status' | 'activationToken' | 'type'>
+): Promise<Student> {
+  await new Promise(resolve => setTimeout(resolve, 500));
+  if (users.some(u => u.email === studentData.email)) {
+    throw new Error('A user with this email already exists.');
   }
-
-  const newUser: User = {
-    ...userData,
-    id: `${userData.type}-${Math.random().toString(36).substr(2, 9)}`,
-    passwordHash: password, // Storing plain text for demo only
-    cardStatus: 'No Card',
-    lastLogin: new Date().toISOString(),
+  const newStudent: Student = {
+    ...studentData,
+    id: `std-${Math.random().toString(36).substr(2, 9)}`,
+    type: 'student',
+    status: 'Pending',
+    activationToken: `token-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
   };
-
-  users.push(newUser);
-  return newUser;
+  users.push(newStudent);
+  return newStudent;
 }
 
-// Mock login
+export async function suspendStudent(studentId: string): Promise<User> {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    const userIndex = users.findIndex(u => u.id === studentId);
+    if (userIndex === -1 || users[userIndex].type !== 'student') throw new Error('Student not found.');
+    
+    (users[userIndex] as Student).status = 'Suspended';
+    return users[userIndex];
+}
+
+export async function revokeStudent(studentId: string): Promise<User> {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    const userIndex = users.findIndex(u => u.id === studentId);
+    if (userIndex === -1 || users[userIndex].type !== 'student') throw new Error('Student not found.');
+
+    (users[userIndex] as Student).status = 'Revoked';
+    return users[userIndex];
+}
+
+export async function reactivateStudent(studentId: string): Promise<User> {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    const userIndex = users.findIndex(u => u.id === studentId);
+    if (userIndex === -1 || users[userIndex].type !== 'student') throw new Error('Student not found.');
+    
+    (users[userIndex] as Student).status = 'Active';
+    return users[userIndex];
+}
+
+
+// --- Student Functions ---
+
+export async function activateStudent(token: string, password: string): Promise<Student> {
+    await new Promise(resolve => setTimeout(resolve, 500));
+    const userIndex = users.findIndex(u => u.type === 'student' && u.activationToken === token);
+    
+    if (userIndex === -1) {
+        throw new Error("Invalid activation token.");
+    }
+
+    const student = users[userIndex] as Student;
+    student.passwordHash = password;
+    student.status = 'Active';
+    student.activationToken = null;
+    student.lastLogin = new Date().toISOString();
+
+    users[userIndex] = student;
+    return student;
+}
+
+
+// --- General Auth ---
+
 export async function loginUser(
   email: string,
-  password: string
+  password: string,
+  loginType: 'student' | 'administrator'
 ): Promise<User | null> {
-  await new Promise((resolve) => setTimeout(resolve, 500)); // Simulate network delay
+  await new Promise(resolve => setTimeout(resolve, 500));
   
-  const user = users.find((u) => u.email.toLowerCase() === email.toLowerCase());
+  const user = users.find(
+      (u) => u.email.toLowerCase() === email.toLowerCase() && u.type === loginType
+  );
 
-  if (user && user.passwordHash === password) {
-    const updatedUser = { ...user, lastLogin: new Date().toISOString() };
-    const userIndex = users.findIndex(u => u.id === user.id);
-    if (userIndex !== -1) {
-        users[userIndex] = updatedUser;
-    }
-    return updatedUser;
+  if (!user || user.passwordHash !== password) {
+    return null;
+  }
+  
+  if (user.type === 'student' && (user.status === 'Suspended' || user.status === 'Revoked')) {
+      throw new Error(`Your account is currently ${user.status}. Please contact an administrator.`);
+  }
+  
+  if (user.type === 'student' && user.status === 'Pending') {
+      throw new Error(`Your account is not yet activated. Please check your email for an activation link.`);
   }
 
-  return null;
+  const updatedUser = { ...user, lastLogin: new Date().toISOString() };
+  const userIndex = users.findIndex(u => u.id === user.id);
+  if (userIndex !== -1) {
+      users[userIndex] = updatedUser;
+  }
+  return updatedUser;
+}
+
+export async function getStudentByToken(token: string): Promise<Student | null> {
+    await new Promise(resolve => setTimeout(resolve, 200));
+    const user = users.find(u => u.type === 'student' && u.activationToken === token);
+    return (user as Student) || null;
 }
 
 // Mock get all users for admin
-export async function getAllUsers(): Promise<User[]> {
+export async function getAllStudents(): Promise<Student[]> {
     await new Promise((resolve) => setTimeout(resolve, 500));
-    return [...users];
+    return users.filter(u => u.type === 'student') as Student[];
 }
