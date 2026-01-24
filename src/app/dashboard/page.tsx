@@ -3,45 +3,65 @@
 import Link from "next/link";
 import {
   Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/auth-context";
-import { ArrowRight, Lock, View, Loader2 } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { ArrowRight, Lock, View, Users, History } from "lucide-react";
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (user?.type === 'administrator') {
-      router.replace('/dashboard/verify');
-    }
-  }, [user, router]);
   
   if (user?.type === 'administrator') {
-      return (
-          <div className="flex h-screen items-center justify-center bg-background fixed inset-0">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          </div>
-      );
+    return (
+        <div className="flex flex-col gap-8">
+            <div>
+                <h1 className="text-3xl font-bold font-headline">
+                    Administrator Dashboard
+                </h1>
+                <p className="text-lg text-muted-foreground">
+                    Welcome, {user.fullName}. Manage students and monitor activity from here.
+                </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <Link href="/dashboard/verify" className="block group">
+                    <Card className="p-6 h-full hover:border-primary transition-colors bg-card">
+                        <div className="flex justify-between items-start">
+                            <div className="mb-4 w-12 h-12 flex items-center justify-center rounded-lg bg-primary/10">
+                                <Users className="w-6 h-6 text-primary" />
+                            </div>
+                            <ArrowRight className="text-muted-foreground group-hover:translate-x-1 transition-transform" />
+                        </div>
+                        <h2 className="text-xl font-semibold mb-1">View Student Roster</h2>
+                        <p className="text-muted-foreground">
+                            Add, manage, and view all student accounts on campus.
+                        </p>
+                    </Card>
+                </Link>
+                <Card className="p-6 h-full bg-card opacity-50 cursor-not-allowed">
+                     <div className="flex justify-between items-start">
+                        <div className="mb-4 w-12 h-12 flex items-center justify-center rounded-lg bg-muted">
+                            <History className="w-6 h-6 text-muted-foreground" />
+                        </div>
+                    </div>
+                    <h2 className="text-xl font-semibold mb-1">Activity Logs</h2>
+                    <p className="text-muted-foreground">
+                        (Coming Soon) Review recent administrative actions and system events.
+                    </p>
+                </Card>
+            </div>
+        </div>
+    );
   }
 
+  // Student Dashboard
   const hasCard = !!user?.photoUrl;
-
-  // Mocking the next available date for card creation for demonstration
   const nextCreationDate = new Date("2026-11-23T00:00:00Z");
 
   return (
     <div className="flex flex-col gap-8">
       <div>
         <h1 className="text-3xl font-bold font-headline">
-          Welcome, {user?.type === "student" ? user.name : user.fullName}!
+          Welcome, {user?.type === "student" ? user.name : user?.fullName}!
         </h1>
         <p className="text-lg text-muted-foreground">
           Manage your digital ID card from here.
