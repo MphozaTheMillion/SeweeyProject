@@ -22,7 +22,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { useAuth } from "@/context/auth-context";
 import { addAdministrator } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, UserPlus } from "lucide-react";
@@ -45,7 +44,6 @@ type AdminRegisterFormValues = z.infer<typeof adminRegisterSchema>;
 
 export function SignInForm() {
     const router = useRouter();
-    const { login } = useAuth();
     const { toast } = useToast();
     const [isLoading, setIsLoading] = useState(false);
 
@@ -65,13 +63,12 @@ export function SignInForm() {
     async function onSubmit(values: AdminRegisterFormValues) {
         setIsLoading(true);
         try {
-            const newAdmin = await addAdministrator(values);
-            login(newAdmin);
+            await addAdministrator(values);
             toast({
                 title: "Registration Successful",
-                description: "Your administrator account has been created.",
+                description: "Your administrator account has been created. Please log in.",
             });
-            router.push("/dashboard");
+            router.push("/auth/login");
         } catch (error) {
             toast({
                 variant: "destructive",
