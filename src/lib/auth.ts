@@ -112,6 +112,35 @@ export async function addStudent(
   return newStudent;
 }
 
+export async function addAdministrator(
+  adminData: {
+    fullName: string;
+    email: string;
+    workId: string;
+    department: string;
+    campusName: string;
+    password: string;
+  }
+): Promise<Administrator> {
+  await new Promise(resolve => setTimeout(resolve, 500));
+  if (users.some(u => u.email === adminData.email)) {
+    throw new Error('An administrator with this email already exists.');
+  }
+  const newAdmin: Administrator = {
+    id: `adm-${Math.random().toString(36).substr(2, 9)}`,
+    type: 'administrator',
+    fullName: adminData.fullName,
+    email: adminData.email,
+    workId: adminData.workId,
+    department: adminData.department,
+    campusName: adminData.campusName,
+    passwordHash: adminData.password, // In a real app, hash this!
+    lastLogin: new Date().toISOString(),
+  };
+  users.push(newAdmin);
+  return newAdmin;
+}
+
 export async function suspendStudent(studentId: string): Promise<User> {
     await new Promise(resolve => setTimeout(resolve, 300));
     const userIndex = users.findIndex(u => u.id === studentId);

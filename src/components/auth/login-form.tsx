@@ -193,7 +193,10 @@ export function LoginForm() {
               </form>
             </Form>
              <p className="text-center text-sm text-muted-foreground mt-6">
-              New student? Check your email for an activation link.
+              {activeTab === 'student' 
+                ? "New student? Check your email for an activation link."
+                : <Link href="/auth/signin" className="underline hover:text-primary">Don't have an admin account? Register here.</Link>
+              }
             </p>
           </div>
         </Tabs>
