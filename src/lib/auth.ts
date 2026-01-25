@@ -65,7 +65,7 @@ let users: User[] = [
     name: 'Jane Doe',
     studentNumber: '20240001',
     email: 'student@example.edu',
-    courseName: 'Diploma in Computer Science - DPCS20',
+    courseName: 'Diploma in Computer Science',
     courseCode: 'DPCS20',
     campusName: 'Main Campus',
     yearOfStudy: 'Third Year',
@@ -82,7 +82,7 @@ let users: User[] = [
     name: 'John Smith',
     studentNumber: '20230002',
     email: 'john.smith@example.edu',
-    courseName: 'Diploma in Marketing - DPMA19',
+    courseName: 'Diploma in Marketing',
     courseCode: 'DPMA19',
     campusName: 'Arcadia Campus',
     yearOfStudy: 'Second Year',
@@ -98,7 +98,7 @@ let users: User[] = [
     name: 'Mpho Mphaphudi',
     studentNumber: '222655137',
     email: '222655137@tut4life.ac.za',
-    courseName: 'Diploma in Administrative Information Management - DPAI19',
+    courseName: 'Diploma in Administrative Information Management',
     courseCode: 'DPAI19',
     campusName: 'Arcadia Campus',
     yearOfStudy: 'Fourth Year',
@@ -160,6 +160,8 @@ export async function addStudent(
     administratorId,
   };
   users.push(newStudent);
+  // In a real app, you would send an email with the activation link here
+  console.log(`Activation link for ${newStudent.name}: /auth/activate?token=${newStudent.activationToken}`);
   return newStudent;
 }
 
@@ -227,7 +229,7 @@ export async function activateStudent(token: string): Promise<Student> {
     const userIndex = users.findIndex(u => u.type === 'student' && u.activationToken === token);
     
     if (userIndex === -1) {
-        throw new Error("Invalid activation token.");
+        throw new Error("Invalid or expired activation token.");
     }
 
     const student = users[userIndex] as Student;
@@ -316,7 +318,7 @@ export async function loginUser(
     if (studentUser.status !== 'Active') {
         const message = `Login attempt failed: account status is ${studentUser.status}.`;
         await logActivity(studentUser.administratorId, studentUser, 'LOGIN_FAILURE', message);
-        return null;
+        throw new Error(`Login failed. Account status: ${studentUser.status}.`);
     }
 
     await logActivity(studentUser.administratorId, studentUser, 'LOGIN_SUCCESS', 'Login successful.');
