@@ -63,87 +63,9 @@ const initialUsers: User[] = [
     photoUrl: 'https://picsum.photos/seed/admin-avatar/400/400',
     lastLogin: '2026-01-23T05:44:00Z',
   },
-  {
-    type: 'student',
-    id: 'std-1',
-    name: 'Jane Doe',
-    studentNumber: '20240001',
-    email: 'student@example.edu',
-    courseName: 'Diploma in Computer Science',
-    courseCode: 'DPCS20',
-    campusName: 'Main Campus',
-    yearOfStudy: 'Third Year',
-    passwordHash: 'password123',
-    photoUrl: 'https://picsum.photos/seed/user-avatar/400/400',
-    status: 'Active',
-    activationToken: null,
-    lastLogin: '2026-01-23T04:36:00Z',
-    administratorId: 'adm-1',
-  },
-  {
-    type: 'student',
-    id: 'std-2',
-    name: 'John Smith',
-    studentNumber: '20230002',
-    email: 'john.smith@example.edu',
-    courseName: 'Diploma in Marketing',
-    courseCode: 'DPMA19',
-    campusName: 'Arcadia Campus',
-    yearOfStudy: 'Second Year',
-    passwordHash: undefined,
-    status: 'Pending',
-    activationToken: 'dummy-token-12345',
-    lastLogin: undefined,
-    administratorId: 'adm-1',
-  },
-   {
-    type: 'student',
-    id: 'std-3',
-    name: 'Mpho Mphaphudi',
-    studentNumber: '222655137',
-    email: '222655137@tut4life.ac.za',
-    courseName: 'Diploma in Administrative Information Management',
-    courseCode: 'DPAI19',
-    campusName: 'Arcadia Campus',
-    yearOfStudy: 'Fourth Year',
-    passwordHash: 'password123',
-    photoUrl: "https://picsum.photos/seed/student-avatar2/400/400",
-    status: 'Suspended',
-    activationToken: null,
-    lastLogin: '2026-01-20T11:00:00Z',
-    administratorId: 'adm-1',
-  },
 ];
 
-const initialActivityLogs: ActivityLog[] = [
-    {
-        id: 'log-1',
-        timestamp: '2026-01-23T04:36:00Z',
-        studentId: 'std-1',
-        studentName: 'Jane Doe',
-        type: 'LOGIN_SUCCESS',
-        message: 'User logged in successfully.',
-        administratorId: 'adm-1'
-    },
-    {
-        id: 'log-2',
-        timestamp: '2026-01-23T03:15:00Z',
-        studentId: 'std-3',
-        studentName: 'Mpho Mphaphudi',
-        type: 'LOGIN_FAILURE',
-        message: 'Attempted login while account is Suspended.',
-        administratorId: 'adm-1'
-    },
-    {
-        id: 'log-3',
-        timestamp: '2026-01-22T10:00:00Z',
-        studentId: 'std-2',
-        studentName: 'John Smith',
-        type: 'LOGIN_FAILURE',
-        message: 'Attempted login while account is Pending.',
-        administratorId: 'adm-1'
-    }
-];
+const initialActivityLogs: ActivityLog[] = [];
 
 let users: User[] = [];
 let activityLogs: ActivityLog[] = [];
