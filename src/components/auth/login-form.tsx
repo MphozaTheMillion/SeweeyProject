@@ -76,7 +76,7 @@ export function LoginForm() {
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "An error occurred",
+        title: "Login Failed",
         description:
           error instanceof Error ? error.message : "Please try again.",
       });
@@ -109,8 +109,8 @@ export function LoginForm() {
           }}
         >
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="student">Student</TabsTrigger>
-            <TabsTrigger value="administrator">Administrator</TabsTrigger>
+            <TabsTrigger value="student" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Student</TabsTrigger>
+            <TabsTrigger value="administrator" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">Administrator</TabsTrigger>
           </TabsList>
           <div className="pt-6">
             <Form {...form}>
