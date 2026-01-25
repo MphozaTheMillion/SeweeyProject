@@ -59,76 +59,42 @@ export function UserList() {
     }, [user]);
 
     const groupedStudents = useMemo(() => {
-        if (!searchQuery) {
-            // When search is empty, group all students
-             const allGrouped = allStudents.reduce((acc, student) => {
-                const { yearOfStudy, department } = student;
-                if (!acc[yearOfStudy]) acc[yearOfStudy] = {};
-                if (!acc[yearOfStudy][department]) acc[yearOfStudy][department] = [];
-                acc[yearOfStudy][department].push(student);
-                return acc;
-            }, {} as GroupedStudents);
-             const yearOrder: Student['yearOfStudy'][] = ["First Year", "Second Year", "Third Year", "Fourth Year"];
-             return yearOrder.reduce((acc, year) => {
-                if (allGrouped[year]) {
-                    const departments = allGrouped[year];
-                    const sortedDepartments = Object.keys(departments).sort().reduce((depAcc, key) => {
-                        depAcc[key] = departments[key];
-                        return depAcc;
-                    }, {} as Record<string, Student[]>);
-                    acc[year] = sortedDepartments;
-                }
-                return acc;
-            }, {} as GroupedStudents);
-        }
+        const studentsToFilter = allStudents;
 
-
-        const filtered = allStudents.filter(student => {
-            const query = searchQuery.toLowerCase();
-            return (
-                student.name.toLowerCase().includes(query) ||
-                student.studentNumber.toLowerCase().includes(query) ||
-                student.department.toLowerCase().includes(query) ||
-                student.yearOfStudy.toLowerCase().includes(query) ||
-                student.status.toLowerCase().includes(query)
-            );
-        });
-
-        const yearOrder: Student['yearOfStudy'][] = ["First Year", "Second Year", "Third Year", "Fourth Year"];
+        const filtered = searchQuery
+            ? studentsToFilter.filter(student => {
+                const query = searchQuery.toLowerCase();
+                return (
+                    student.name.toLowerCase().includes(query) ||
+                    student.studentNumber.toLowerCase().includes(query) ||
+                    student.courseName.toLowerCase().includes(query) ||
+                    student.yearOfStudy.toLowerCase().includes(query) ||
+                    student.status.toLowerCase().includes(query)
+                );
+            })
+            : studentsToFilter;
 
         const grouped = filtered.reduce((acc, student) => {
-            const { yearOfStudy, department } = student;
-            if (!acc[yearOfStudy]) {
-                acc[yearOfStudy] = {};
-            }
-            if (!acc[yearOfStudy][department]) {
-                acc[yearOfStudy][department] = [];
-            }
-            acc[yearOfStudy][department].push(student);
+            const { yearOfStudy, courseName } = student;
+            if (!acc[yearOfStudy]) acc[yearOfStudy] = {};
+            if (!acc[yearOfStudy][courseName]) acc[yearOfStudy][courseName] = [];
+            acc[yearOfStudy][courseName].push(student);
             return acc;
         }, {} as GroupedStudents);
 
-        // Sort departments alphabetically within each year
-        for (const year in grouped) {
-            const departments = grouped[year];
-            const sortedDepartments = Object.keys(departments)
-                .sort()
-                .reduce((acc, key) => {
-                    acc[key] = departments[key];
-                    return acc;
-                }, {} as Record<string, Student[]>);
-            grouped[year] = sortedDepartments;
-        }
+        const yearOrder: Student['yearOfStudy'][] = ["First Year", "Second Year", "Third Year", "Fourth Year"];
         
-        // Sort the years according to yearOrder
-        const sortedGrouped = yearOrder.reduce((acc, year) => {
+        return yearOrder.reduce((acc, year) => {
             if (grouped[year]) {
-                acc[year] = grouped[year];
+                const courses = grouped[year];
+                const sortedCourses = Object.keys(courses).sort().reduce((courseAcc, key) => {
+                    courseAcc[key] = courses[key];
+                    return courseAcc;
+                }, {} as Record<string, Student[]>);
+                acc[year] = sortedCourses;
             }
             return acc;
         }, {} as GroupedStudents);
-        
-        return sortedGrouped;
 
     }, [allStudents, searchQuery]);
     
@@ -150,7 +116,7 @@ export function UserList() {
     }
 
     const hasStudents = useMemo(() => allStudents.length > 0, [allStudents]);
-    const hasSearchResults = useMemo(() => Object.keys(groupedStudents).length > 0 || searchQuery === '', [groupedStudents, searchQuery]);
+    const hasSearchResults = useMemo(() => Object.keys(groupedStudents).length > 0, [groupedStudents]);
 
     return (
         <>
@@ -158,7 +124,7 @@ export function UserList() {
                  <div className="relative w-full sm:max-w-xs">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
-                        placeholder="Search by name, dept, year..."
+                        placeholder="Search by name, course, year..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="pl-10 w-full"
@@ -187,15 +153,15 @@ export function UserList() {
                  <div className="flex items-center justify-center py-20">
                     <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
                  </div>
-            ) : hasSearchResults && hasStudents ? (
+            ) : (hasStudents && hasSearchResults) ? (
                 <div className="space-y-10">
-                    {Object.entries(groupedStudents).map(([year, departments]) => (
+                    {Object.entries(groupedStudents).map(([year, courses]) => (
                         <div key={year}>
                             <h2 className="text-2xl font-bold font-headline mb-4">{year}</h2>
                             <div className="space-y-6">
-                                {Object.entries(departments).map(([department, students]) => (
-                                    <div key={department}>
-                                        <h3 className="text-lg font-semibold text-muted-foreground mb-3">{department}</h3>
+                                {Object.entries(courses).map(([courseName, students]) => (
+                                    <div key={courseName}>
+                                        <h3 className="text-lg font-semibold text-muted-foreground mb-3">{courseName}</h3>
                                         <div className="border rounded-lg bg-card shadow-sm overflow-hidden">
                                             <Table>
                                                 <TableHeader>

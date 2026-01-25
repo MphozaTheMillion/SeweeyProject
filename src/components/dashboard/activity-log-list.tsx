@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { ActivityLog } from "@/lib/auth";
-import { getActivitiesByAdminId } from "@/lib/auth";
+import type { ActivityLog, Student } from "@/lib/auth";
+import { getActivitiesByAdminId, getStudentById } from "@/lib/auth";
 import { useAuth } from "@/context/auth-context";
 import {
     Table,
@@ -12,11 +12,13 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Loader2, LogIn, Eye, EyeOff, AlertCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { DigitalIdCard } from "./digital-id-card";
 
 const activityIcons = {
     LOGIN_SUCCESS: <LogIn className="w-4 h-4 text-green-500" />,
@@ -39,11 +41,22 @@ const activityBadgeVariant: { [key in ActivityLog['type']]: 'default' | 'destruc
     VIEW_CARD_FAILURE: 'outline',
 }
 
+const statusBadgeVariant: { [key in Student['status']]: 'default' | 'secondary' | 'destructive' | 'outline' } = {
+    Active: 'default',
+    Pending: 'secondary',
+    Suspended: 'destructive',
+    Revoked: 'destructive'
+}
+
+
 export function ActivityLogList() {
     const { user } = useAuth();
+    const { toast } = useToast();
     const [activities, setActivities] = useState<ActivityLog[]>([]);
     const [isLoading, setIsLoading] = useState(true);
-    const { toast } = useToast();
+    const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isModalLoading, setIsModalLoading] = useState(false);
 
     useEffect(() => {
         const fetchActivities = async () => {
@@ -71,6 +84,25 @@ export function ActivityLogList() {
             fetchActivities();
         }
     }, [user, toast]);
+
+    const handleRowClick = async (studentId: string) => {
+        setIsModalLoading(true);
+        setIsModalOpen(true);
+        try {
+            const student = await getStudentById(studentId);
+            if (student) {
+                setSelectedStudent(student);
+            } else {
+                toast({ variant: 'destructive', title: 'Error', description: 'Could not find student details.' });
+                setIsModalOpen(false);
+            }
+        } catch (error) {
+            toast({ variant: 'destructive', title: 'Error', description: 'Failed to fetch student details.' });
+            setIsModalOpen(false);
+        } finally {
+            setIsModalLoading(false);
+        }
+    }
 
     if (isLoading) {
         return (
@@ -104,7 +136,7 @@ export function ActivityLogList() {
                     </TableHeader>
                     <TableBody>
                         {activities.map((log) => (
-                            <TableRow key={log.id}>
+                            <TableRow key={log.id} onClick={() => handleRowClick(log.studentId)} className="cursor-pointer">
                                 <TableCell className="font-medium">
                                     {format(new Date(log.timestamp), "PP, p")}
                                 </TableCell>
@@ -130,6 +162,48 @@ export function ActivityLogList() {
                     </TableBody>
                 </Table>
             </div>
+            <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+                <DialogContent className="sm:max-w-4xl">
+                <DialogHeader>
+                    <DialogTitle>Student Details</DialogTitle>
+                </DialogHeader>
+                {isModalLoading ? (
+                    <div className="flex items-center justify-center h-96">
+                    <Loader2 className="w-8 h-8 animate-spin text-primary" />
+                    </div>
+                ) : selectedStudent ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 py-4">
+                        <div className="space-y-4">
+                            <h3 className="font-semibold text-lg text-primary">Student Information</h3>
+                            <div className="space-y-2 text-sm text-foreground">
+                                <div className="flex justify-between border-b pb-2"><span className="font-medium text-muted-foreground">Name:</span> <span>{selectedStudent.name}</span></div>
+                                <div className="flex justify-between border-b pb-2"><span className="font-medium text-muted-foreground">Student #:</span> <span>{selectedStudent.studentNumber}</span></div>
+                                <div className="flex justify-between border-b pb-2"><span className="font-medium text-muted-foreground">Email:</span> <span>{selectedStudent.email}</span></div>
+                                <div className="flex justify-between border-b pb-2"><span className="font-medium text-muted-foreground">Course:</span> <span className="text-right">{selectedStudent.courseName}</span></div>
+                                <div className="flex justify-between border-b pb-2"><span className="font-medium text-muted-foreground">Course Code:</span> <span>{selectedStudent.courseCode}</span></div>
+                                <div className="flex justify-between border-b pb-2"><span className="font-medium text-muted-foreground">Year:</span> <span>{selectedStudent.yearOfStudy}</span></div>
+                                <div className="flex justify-between border-b pb-2"><span className="font-medium text-muted-foreground">Campus:</span> <span>{selectedStudent.campusName}</span></div>
+                                <div className="flex justify-between items-center"><span className="font-medium text-muted-foreground">Status:</span> <Badge variant={statusBadgeVariant[selectedStudent.status]}>{selectedStudent.status}</Badge></div>
+                            </div>
+                        </div>
+                        <div className="flex flex-col items-center">
+                            <h3 className="font-semibold text-lg text-primary mb-4">Digital ID Card</h3>
+                            {selectedStudent.photoUrl ? (
+                                <DigitalIdCard user={selectedStudent} />
+                            ) : (
+                                <div className="flex items-center justify-center w-full max-w-sm h-[400px] bg-muted rounded-2xl">
+                                    <p className="text-muted-foreground">No digital card created yet.</p>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                ) : (
+                    <div className="flex items-center justify-center h-48">
+                        <p className="text-muted-foreground">Could not load student information.</p>
+                    </div>
+                )}
+                </DialogContent>
+            </Dialog>
         </TooltipProvider>
     );
 }

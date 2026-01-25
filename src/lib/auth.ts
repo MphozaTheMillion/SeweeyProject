@@ -9,7 +9,8 @@ export interface Student {
   name: string;
   studentNumber: string;
   email: string;
-  department: string;
+  courseName: string;
+  courseCode: string;
   campusName: string;
   yearOfStudy: 'First Year' | 'Second Year' | 'Third Year' | 'Fourth Year';
   passwordHash?: string; // Optional until student activates account
@@ -64,7 +65,8 @@ let users: User[] = [
     name: 'Jane Doe',
     studentNumber: '20240001',
     email: 'student@example.edu',
-    department: 'Computer Science',
+    courseName: 'Diploma in Computer Science - DPCS20',
+    courseCode: 'DPCS20',
     campusName: 'Main Campus',
     yearOfStudy: 'Third Year',
     passwordHash: 'password123',
@@ -80,7 +82,8 @@ let users: User[] = [
     name: 'John Smith',
     studentNumber: '20230002',
     email: 'john.smith@example.edu',
-    department: 'Graphic Design',
+    courseName: 'Diploma in Marketing - DPMA19',
+    courseCode: 'DPMA19',
     campusName: 'Arcadia Campus',
     yearOfStudy: 'Second Year',
     passwordHash: undefined,
@@ -95,7 +98,8 @@ let users: User[] = [
     name: 'Mpho Mphaphudi',
     studentNumber: '222655137',
     email: '222655137@tut4life.ac.za',
-    department: 'Visual Communication',
+    courseName: 'Diploma in Administrative Information Management - DPAI19',
+    courseCode: 'DPAI19',
     campusName: 'Arcadia Campus',
     yearOfStudy: 'Fourth Year',
     passwordHash: 'password123',
@@ -339,6 +343,13 @@ export async function getStudentByToken(token: string): Promise<Student | null> 
     const user = users.find(u => u.type === 'student' && u.activationToken === token);
     return (user as Student) || null;
 }
+
+export async function getStudentById(studentId: string): Promise<Student | null> {
+    await new Promise(resolve => setTimeout(resolve, 200));
+    const user = users.find(u => u.id === studentId && u.type === 'student');
+    return (user as Student) || null;
+}
+
 
 // Mock get all users for admin
 export async function getStudentsByAdminId(adminId: string): Promise<Student[]> {

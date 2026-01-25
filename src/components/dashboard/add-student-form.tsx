@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -21,11 +21,35 @@ import { Loader2 } from "lucide-react";
 import { addStudent } from "@/lib/auth";
 import { useAuth } from "@/context/auth-context";
 
+const courses = [
+    { name: "Diploma in Accounting - DPAC19", code: "DPAC19" },
+    { name: "Diploma in Administrative Information Management - DPAI19", code: "DPAI19" },
+    { name: "Diploma in Computer Science - DPCS20", code: "DPCS20" },
+    { name: "Diploma in Financial Management - DPFI19", code: "DPFI19" },
+    { name: "Diploma in Human Resources Management - DPHR19", code: "DPHR19" },
+    { name: "Diploma in Informatics - DPIN20", code: "DPIN20" },
+    { name: "Diploma in Information Technology - DPIT20", code: "DPIT20" },
+    { name: "Diploma in Internal Auditing - DPIA19", code: "DPIA19" },
+    { name: "Diploma in Marketing - DPMA19", code: "DPMA19" },
+    { name: "Diploma in Policing - DPPO19", code: "DPPO19" },
+    { name: "Diploma in Public Finance - DPPF19", code: "DPPF19" },
+    { name: "Diploma in Public Management - DPPU19", code: "DPPU19" },
+    { name: "Diploma in Supply Chain Management - DPSC19", code: "DPSC19" },
+    { name: "Diploma (Traffic Safety and Municipal Police Management) - DPTP19", code: "DPTP19" },
+].sort((a, b) => a.name.localeCompare(b.name));
+
+const campuses = [
+    "Pretoria West Campus", "Arcadia Campus", "Arts Campus", "Ga-Rankuwa Campus",
+    "Soshanguve South Campus", "Soshanguve North Campus", "eMalahleni Campus",
+    "Mbombela Campus", "Polokwane Campus", "Giyani Campus"
+].sort();
+
 const formSchema = z.object({
   name: z.string().min(1, "Full name is required"),
   studentNumber: z.string().min(1, "Student number is required"),
   email: z.string().email("Invalid email address"),
-  department: z.string().min(1, "Department is required"),
+  courseName: z.string().min(1, "Course name is required"),
+  courseCode: z.string().min(1, "Course code is required"),
   campusName: z.string().min(1, "Campus name is required"),
   yearOfStudy: z.enum(["First Year", "Second Year", "Third Year", "Fourth Year"]),
 });
@@ -47,11 +71,30 @@ export function AddStudentForm({ onSuccess }: AddStudentFormProps) {
       name: "",
       studentNumber: "",
       email: "",
-      department: "",
+      courseName: "",
+      courseCode: "",
       campusName: "",
       yearOfStudy: "First Year",
     },
   });
+
+  const studentNumber = form.watch("studentNumber");
+
+  useEffect(() => {
+      if (studentNumber) {
+          form.setValue("email", `${studentNumber}@tut4life.ac.za`, { shouldValidate: true });
+      } else {
+          form.setValue("email", "", { shouldValidate: false });
+      }
+  }, [studentNumber, form]);
+
+  const handleCourseChange = (courseName: string) => {
+      const selectedCourse = courses.find(c => c.name === courseName);
+      if (selectedCourse) {
+          form.setValue("courseCode", selectedCourse.code, { shouldValidate: true });
+          form.setValue("courseName", courseName, { shouldValidate: true });
+      }
+  };
 
   async function onSubmit(values: FormValues) {
     setIsLoading(true);
@@ -92,16 +135,39 @@ export function AddStudentForm({ onSuccess }: AddStudentFormProps) {
             <FormItem><FormLabel>Student Number</FormLabel><FormControl><Input placeholder="20240001" {...field} /></FormControl><FormMessage /></FormItem>
         )} />
         <FormField control={form.control} name="email" render={({ field }) => (
-            <FormItem className="md:col-span-2"><FormLabel>Email Address</FormLabel><FormControl><Input placeholder="john.doe@example.edu" {...field} /></FormControl><FormMessage /></FormItem>
+            <FormItem className="md:col-span-2"><FormLabel>Email Address</FormLabel><FormControl><Input placeholder="20240001@tut4life.ac.za" {...field} readOnly /></FormControl><FormMessage /></FormItem>
         )} />
-        <FormField control={form.control} name="department" render={({ field }) => (
-            <FormItem><FormLabel>Department</FormLabel><FormControl><Input placeholder="Computer Science" {...field} /></FormControl><FormMessage /></FormItem>
+        
+        <FormField control={form.control} name="courseName" render={({ field }) => (
+            <FormItem><FormLabel>Course Name</FormLabel>
+                <Select onValueChange={handleCourseChange} defaultValue={field.value}>
+                    <FormControl><SelectTrigger><SelectValue placeholder="Select course" /></SelectTrigger></FormControl>
+                    <SelectContent>
+                        {courses.map(course => (
+                            <SelectItem key={course.code} value={course.name}>{course.name}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            <FormMessage /></FormItem>
         )} />
+        <FormField control={form.control} name="courseCode" render={({ field }) => (
+            <FormItem><FormLabel>Course Code</FormLabel><FormControl><Input placeholder="DPCS20" {...field} readOnly /></FormControl><FormMessage /></FormItem>
+        )} />
+
         <FormField control={form.control} name="campusName" render={({ field }) => (
-            <FormItem><FormLabel>Campus Name</FormLabel><FormControl><Input placeholder="Main Campus" {...field} /></FormControl><FormMessage /></FormItem>
+            <FormItem><FormLabel>Campus Name</FormLabel>
+                 <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl><SelectTrigger><SelectValue placeholder="Select campus" /></SelectTrigger></FormControl>
+                    <SelectContent>
+                        {campuses.map(campus => (
+                            <SelectItem key={campus} value={campus}>{campus}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            <FormMessage /></FormItem>
         )} />
         <FormField control={form.control} name="yearOfStudy" render={({ field }) => (
-            <FormItem className="md:col-span-2"><FormLabel>Year of Study</FormLabel>
+            <FormItem><FormLabel>Year of Study</FormLabel>
                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl><SelectTrigger><SelectValue placeholder="Select year" /></SelectTrigger></FormControl>
                     <SelectContent>
@@ -111,11 +177,14 @@ export function AddStudentForm({ onSuccess }: AddStudentFormProps) {
                         <SelectItem value="Fourth Year">Fourth Year</SelectItem>
                     </SelectContent>
                 </Select>
-                <FormDescription>
-                    An activation email with a unique link will be sent to the student's email address.
-                </FormDescription>
             <FormMessage /></FormItem>
         )} />
+
+        <div className="md:col-span-2 pt-2">
+            <FormDescription>
+                An activation email with a unique link will be sent to the student's email address.
+            </FormDescription>
+        </div>
 
         <div className="md:col-span-2 flex justify-end pt-4">
             <Button type="submit" disabled={isLoading}>

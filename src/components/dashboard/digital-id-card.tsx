@@ -74,8 +74,8 @@ export function DigitalIdCard({ user }: { user: Student }) {
         <div className="mt-6 grid grid-cols-5 gap-4 items-center">
             <div className="col-span-3 space-y-3 text-sm">
                 <div className="grid grid-cols-3">
-                    <span className="font-semibold text-white/70 col-span-1">Department</span>
-                    <span className="col-span-2">{user.department}</span>
+                    <span className="font-semibold text-white/70 col-span-1">Course</span>
+                    <span className="col-span-2">{user.courseName} ({user.courseCode})</span>
                 </div>
                  <div className="grid grid-cols-3">
                     <span className="font-semibold text-white/70 col-span-1">Year</span>
