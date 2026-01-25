@@ -298,11 +298,7 @@ export async function loginUser(
     const studentUser = user as Student | undefined;
     
     if (!studentUser) {
-        const potentialUserByEmail = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.type === 'student') as Student | undefined;
-        if (potentialUserByEmail) {
-            await logActivity(potentialUserByEmail.administratorId, potentialUserByEmail, 'LOGIN_FAILURE', 'Invalid login attempt.');
-        }
-        return null;
+      throw new Error("Student is not registered.");
     }
     
     if (studentUser.status === 'Suspended' || studentUser.status === 'Revoked') {
