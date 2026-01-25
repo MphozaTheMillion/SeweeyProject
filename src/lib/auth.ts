@@ -47,8 +47,8 @@ export interface ActivityLog {
 
 // --- Mock Database with localStorage persistence ---
 
-const DB_USERS_KEY = 'unicard-mock-users-v2';
-const DB_LOGS_KEY = 'unicard-mock-activity-logs-v2';
+const DB_USERS_KEY = 'unicard-mock-users-v3';
+const DB_LOGS_KEY = 'unicard-mock-activity-logs-v3';
 
 const initialUsers: User[] = [
   {
@@ -76,6 +76,9 @@ function initializeDatabase() {
 
     // This function should only run on the client
     if (typeof window === 'undefined') {
+        users = JSON.parse(JSON.stringify(initialUsers));
+        activityLogs = JSON.parse(JSON.stringify(initialActivityLogs));
+        dbInitialized = true;
         return;
     }
 
@@ -85,6 +88,15 @@ function initializeDatabase() {
 
         const storedLogs = localStorage.getItem(DB_LOGS_KEY);
         activityLogs = storedLogs ? JSON.parse(storedLogs) : JSON.parse(JSON.stringify(initialActivityLogs));
+        
+        // This is a one-time reset if old data is found.
+        if (localStorage.getItem('unicard-mock-users-v2')) {
+            localStorage.removeItem('unicard-mock-users-v2');
+            localStorage.removeItem('unicard-mock-activity-logs-v2');
+            users = JSON.parse(JSON.stringify(initialUsers));
+            activityLogs = JSON.parse(JSON.stringify(initialActivityLogs));
+        }
+
 
         // Persist initial data if it wasn't already in localStorage
         if (!storedUsers) {
@@ -102,6 +114,7 @@ function initializeDatabase() {
         dbInitialized = true;
     }
 }
+
 
 function persistDatabase() {
     if (typeof window !== 'undefined') {
@@ -131,8 +144,22 @@ export async function addStudent(
   };
   users.push(newStudent);
   persistDatabase();
-  // In a real app, you would send an email with the activation link here
-  console.log(`Activation link for ${newStudent.name}: /auth/activate?token=${newStudent.activationToken}`);
+  
+  // In a real app, you would integrate an email service here.
+  // For this prototype, we're logging the activation link to the console.
+  console.log(`
+    --- 📧 SIMULATED EMAIL 📧 ---
+    To: ${newStudent.email}
+    Subject: Activate Your Unicard Account
+
+    Hello ${newStudent.name},
+
+    Welcome to Unicard! Please activate your account by clicking the link below:
+    http://localhost:9002/auth/activate?token=${newStudent.activationToken}
+
+    -----------------------------
+  `);
+
   return newStudent;
 }
 

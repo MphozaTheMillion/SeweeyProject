@@ -111,8 +111,24 @@ export function AddStudentForm({ onSuccess }: AddStudentFormProps) {
     try {
       const newStudent = await addStudent(values, user.id);
       toast({
-        title: "Student Added",
-        description: `${newStudent.name} has been added. An activation link will be sent to ${newStudent.email}.`,
+        title: "Student Added & Link Generated",
+        description: (
+          <div>
+            <p>{`${newStudent.name} has been added.`}</p>
+            <p className="mt-2 text-xs text-muted-foreground">
+              For this prototype, use the link below to activate the account.
+            </p>
+            <a 
+              href={`/auth/activate?token=${newStudent.activationToken}`} 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              className="font-mono text-xs bg-muted p-2 rounded-md mt-2 break-all block hover:bg-primary/10"
+            >
+              Click to activate account for {newStudent.name}
+            </a>
+          </div>
+        ),
+        duration: 20000,
       });
       onSuccess();
     } catch (error) {
@@ -145,7 +161,7 @@ export function AddStudentForm({ onSuccess }: AddStudentFormProps) {
                     <FormControl><SelectTrigger><SelectValue placeholder="Select course" /></SelectTrigger></FormControl>
                     <SelectContent>
                         {courses.map(course => (
-                            <SelectItem key={course.code} value={course.name}>{course.name}</SelectItem>
+                            <SelectItem key={course.code} value={course.name}>{course.name.split(' - ')[0]}</SelectItem>
                         ))}
                     </SelectContent>
                 </Select>
@@ -183,14 +199,14 @@ export function AddStudentForm({ onSuccess }: AddStudentFormProps) {
 
         <div className="md:col-span-2 pt-2">
             <FormDescription>
-                An activation email with a unique link will be sent to the student's email address.
+                An activation link will be generated for the student's account. In a real app, this would be sent via email.
             </FormDescription>
         </div>
 
         <div className="md:col-span-2 flex justify-end pt-4">
             <Button type="submit" disabled={isLoading}>
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Add Student & Send Activation Email
+                Add Student & Generate Link
             </Button>
         </div>
       </form>
