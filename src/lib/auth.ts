@@ -222,7 +222,7 @@ export async function reactivateStudent(studentId: string): Promise<User> {
 
 // --- Student Functions ---
 
-export async function activateStudent(token: string, password: string): Promise<Student> {
+export async function activateStudent(token: string): Promise<Student> {
     await new Promise(resolve => setTimeout(resolve, 500));
     const userIndex = users.findIndex(u => u.type === 'student' && u.activationToken === token);
     
@@ -231,7 +231,7 @@ export async function activateStudent(token: string, password: string): Promise<
     }
 
     const student = users[userIndex] as Student;
-    student.passwordHash = password;
+    // Password is not set, account is activated for passwordless login
     student.status = 'Active';
     student.activationToken = null;
     student.lastLogin = new Date().toISOString();
@@ -293,16 +293,16 @@ export async function loginUser(
       (u) => u.email.toLowerCase() === email.toLowerCase() && u.type === loginType
   );
 
-  // Handle student login failures for logging
+  // Handle student login (passwordless)
   if (loginType === 'student') {
     const studentUser = user as Student | undefined;
-    const potentialUserByEmail = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.type === 'student') as Student | undefined;
-
-    if (!studentUser || studentUser.passwordHash !== password) {
-      if (potentialUserByEmail) { // Found user but password might be wrong
-        await logActivity(potentialUserByEmail.administratorId, potentialUserByEmail, 'LOGIN_FAILURE', 'Invalid password provided.');
-      }
-      return null;
+    
+    if (!studentUser) {
+        const potentialUserByEmail = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.type === 'student') as Student | undefined;
+        if (potentialUserByEmail) {
+            await logActivity(potentialUserByEmail.administratorId, potentialUserByEmail, 'LOGIN_FAILURE', 'Invalid login attempt.');
+        }
+        return null;
     }
     
     if (studentUser.status === 'Suspended' || studentUser.status === 'Revoked') {
@@ -316,8 +316,13 @@ export async function loginUser(
       await logActivity(studentUser.administratorId, studentUser, 'LOGIN_FAILURE', message);
       throw new Error(`Your account is not yet activated. Please check your email for an activation link.`);
     }
+    
+    if (studentUser.status !== 'Active') {
+        const message = `Login attempt failed: account status is ${studentUser.status}.`;
+        await logActivity(studentUser.administratorId, studentUser, 'LOGIN_FAILURE', message);
+        return null;
+    }
 
-    // Student login success
     await logActivity(studentUser.administratorId, studentUser, 'LOGIN_SUCCESS', 'Login successful.');
 
   } else { // Administrator login

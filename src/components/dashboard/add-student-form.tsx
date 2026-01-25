@@ -22,21 +22,22 @@ import { addStudent } from "@/lib/auth";
 import { useAuth } from "@/context/auth-context";
 
 const courses = [
-    { name: "Diploma in Accounting - DPAC19", code: "DPAC19" },
-    { name: "Diploma in Administrative Information Management - DPAI19", code: "DPAI19" },
-    { name: "Diploma in Computer Science - DPCS20", code: "DPCS20" },
-    { name: "Diploma in Financial Management - DPFI19", code: "DPFI19" },
-    { name: "Diploma in Human Resources Management - DPHR19", code: "DPHR19" },
-    { name: "Diploma in Informatics - DPIN20", code: "DPIN20" },
-    { name: "Diploma in Information Technology - DPIT20", code: "DPIT20" },
-    { name: "Diploma in Internal Auditing - DPIA19", code: "DPIA19" },
-    { name: "Diploma in Marketing - DPMA19", code: "DPMA19" },
-    { name: "Diploma in Policing - DPPO19", code: "DPPO19" },
-    { name: "Diploma in Public Finance - DPPF19", code: "DPPF19" },
-    { name: "Diploma in Public Management - DPPU19", code: "DPPU19" },
-    { name: "Diploma in Supply Chain Management - DPSC19", code: "DPSC19" },
-    { name: "Diploma (Traffic Safety and Municipal Police Management) - DPTP19", code: "DPTP19" },
+    { name: "Diploma in Accounting", code: "DPAC19" },
+    { name: "Diploma in Administrative Information Management", code: "DPAI19" },
+    { name: "Diploma in Computer Science", code: "DPCS20" },
+    { name: "Diploma in Financial Management", code: "DPFI19" },
+    { name: "Diploma in Human Resources Management", code: "DPHR19" },
+    { name: "Diploma in Informatics", code: "DPIN20" },
+    { name: "Diploma in Information Technology", code: "DPIT20" },
+    { name: "Diploma in Internal Auditing", code: "DPIA19" },
+    { name: "Diploma in Marketing", code: "DPMA19" },
+    { name: "Diploma in Policing", code: "DPPO19" },
+    { name: "Diploma in Public Finance", code: "DPPF19" },
+    { name: "Diploma in Public Management", code: "DPPU19" },
+    { name: "Diploma in Supply Chain Management", code: "DPSC19" },
+    { name: "Diploma (Traffic Safety and Municipal Police Management)", code: "DPTP19" },
 ].sort((a, b) => a.name.localeCompare(b.name));
+
 
 const campuses = [
     "Pretoria West Campus", "Arcadia Campus", "Arts Campus", "Ga-Rankuwa Campus",
