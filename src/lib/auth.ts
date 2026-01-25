@@ -349,13 +349,17 @@ export async function loginUser(
       (u) => u.email.toLowerCase() === email.toLowerCase() && u.type === loginType
   );
 
+  if (!user) {
+    if (loginType === 'student') {
+        throw new Error("Student is not registered.");
+    } else {
+        throw new Error("Administrator account not found. Please register first.");
+    }
+  }
+
   // Handle student login (passwordless)
   if (loginType === 'student') {
-    const studentUser = user as Student | undefined;
-    
-    if (!studentUser) {
-      throw new Error("Student is not registered.");
-    }
+    const studentUser = user as Student;
     
     if (studentUser.status === 'Suspended' || studentUser.status === 'Revoked') {
       const message = `Login attempt failed: account is ${studentUser.status}.`;
@@ -378,15 +382,12 @@ export async function loginUser(
     await logActivity(studentUser.administratorId, studentUser, 'LOGIN_SUCCESS', 'Login successful.');
 
   } else { // Administrator login
-    if (!user || user.type !== 'administrator' || user.passwordHash !== password) {
+    const adminUser = user as Administrator;
+    if (adminUser.passwordHash !== password) {
       return null;
     }
   }
   
-  if (!user) {
-      return null;
-  }
-
   const updatedUser = { ...user, lastLogin: new Date().toISOString() };
   const userIndex = users.findIndex(u => u.id === user.id);
   if (userIndex !== -1) {
