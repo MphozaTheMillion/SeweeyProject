@@ -163,7 +163,7 @@ export function ActivityLogList() {
                 </Table>
             </div>
             <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-                <DialogContent className="sm:max-w-4xl">
+                <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>Student Details</DialogTitle>
                 </DialogHeader>
