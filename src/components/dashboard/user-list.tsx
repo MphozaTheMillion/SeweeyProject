@@ -103,7 +103,7 @@ export function UserList() {
             await action(studentId);
             toast({ title: "Success", description: successMessage });
             fetchStudents(); // Refresh list
-        } catch (error) => {
+        } catch (error) {
             toast({ variant: "destructive", title: "Error", description: error instanceof Error ? error.message : "An unexpected error occurred." });
         }
     };
