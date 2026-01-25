@@ -1,5 +1,5 @@
 // This file mocks a user database and authentication logic.
-// In a real application, this would be replaced with a proper authentication service.
+// It uses localStorage to persist data across page reloads in the browser.
 
 export type User = Student | Administrator;
 
@@ -45,8 +45,12 @@ export interface ActivityLog {
 }
 
 
-// Mock database
-let users: User[] = [
+// --- Mock Database with localStorage persistence ---
+
+const DB_USERS_KEY = 'unicard-mock-users';
+const DB_LOGS_KEY = 'unicard-mock-activity-logs';
+
+const initialUsers: User[] = [
   {
     type: 'administrator',
     id: 'adm-1',
@@ -111,7 +115,7 @@ let users: User[] = [
   },
 ];
 
-let activityLogs: ActivityLog[] = [
+const initialActivityLogs: ActivityLog[] = [
     {
         id: 'log-1',
         timestamp: '2026-01-23T04:36:00Z',
@@ -141,6 +145,50 @@ let activityLogs: ActivityLog[] = [
     }
 ];
 
+let users: User[] = [];
+let activityLogs: ActivityLog[] = [];
+
+function initializeDatabase() {
+    if (typeof window === 'undefined') {
+        users = JSON.parse(JSON.stringify(initialUsers));
+        activityLogs = JSON.parse(JSON.stringify(initialActivityLogs));
+        return;
+    }
+
+    try {
+        const storedUsers = localStorage.getItem(DB_USERS_KEY);
+        if (storedUsers) {
+            users = JSON.parse(storedUsers);
+        } else {
+            users = JSON.parse(JSON.stringify(initialUsers));
+            localStorage.setItem(DB_USERS_KEY, JSON.stringify(users));
+        }
+
+        const storedLogs = localStorage.getItem(DB_LOGS_KEY);
+        if (storedLogs) {
+            activityLogs = JSON.parse(storedLogs);
+        } else {
+            activityLogs = JSON.parse(JSON.stringify(initialActivityLogs));
+            localStorage.setItem(DB_LOGS_KEY, JSON.stringify(activityLogs));
+        }
+    } catch (e) {
+        console.error("Failed to initialize mock DB from localStorage", e);
+        users = JSON.parse(JSON.stringify(initialUsers));
+        activityLogs = JSON.parse(JSON.stringify(initialActivityLogs));
+    }
+}
+
+function persistDatabase() {
+    if (typeof window !== 'undefined') {
+        localStorage.setItem(DB_USERS_KEY, JSON.stringify(users));
+        localStorage.setItem(DB_LOGS_KEY, JSON.stringify(activityLogs));
+    }
+}
+
+// Initialize on module load
+initializeDatabase();
+
+
 // --- Admin Functions ---
 
 export async function addStudent(
@@ -160,6 +208,7 @@ export async function addStudent(
     administratorId,
   };
   users.push(newStudent);
+  persistDatabase();
   // In a real app, you would send an email with the activation link here
   console.log(`Activation link for ${newStudent.name}: /auth/activate?token=${newStudent.activationToken}`);
   return newStudent;
@@ -176,7 +225,7 @@ export async function addAdministrator(
   }
 ): Promise<Administrator> {
   await new Promise(resolve => setTimeout(resolve, 500));
-  if (users.some(u => u.email === adminData.email)) {
+  if (users.some(u => u.email === adminData.email && u.type === 'administrator')) {
     throw new Error('An administrator with this email already exists.');
   }
   const newAdmin: Administrator = {
@@ -188,9 +237,9 @@ export async function addAdministrator(
     department: adminData.department,
     campusName: adminData.campusName,
     passwordHash: adminData.password, // In a real app, hash this!
-    lastLogin: new Date().toISOString(),
   };
   users.push(newAdmin);
+  persistDatabase();
   return newAdmin;
 }
 
@@ -200,6 +249,7 @@ export async function suspendStudent(studentId: string): Promise<User> {
     if (userIndex === -1 || users[userIndex].type !== 'student') throw new Error('Student not found.');
     
     (users[userIndex] as Student).status = 'Suspended';
+    persistDatabase();
     return users[userIndex];
 }
 
@@ -209,6 +259,7 @@ export async function revokeStudent(studentId: string): Promise<User> {
     if (userIndex === -1 || users[userIndex].type !== 'student') throw new Error('Student not found.');
 
     (users[userIndex] as Student).status = 'Revoked';
+    persistDatabase();
     return users[userIndex];
 }
 
@@ -218,6 +269,7 @@ export async function reactivateStudent(studentId: string): Promise<User> {
     if (userIndex === -1 || users[userIndex].type !== 'student') throw new Error('Student not found.');
     
     (users[userIndex] as Student).status = 'Active';
+    persistDatabase();
     return users[userIndex];
 }
 
@@ -239,6 +291,7 @@ export async function activateStudent(token: string): Promise<Student> {
     student.lastLogin = new Date().toISOString();
 
     users[userIndex] = student;
+    persistDatabase();
     return student;
 }
 
@@ -261,6 +314,7 @@ async function logActivity(
         administratorId
     };
     activityLogs.unshift(newLog);
+    persistDatabase();
 }
 
 export async function logCardViewEvent(studentId: string, success: boolean, reason: string): Promise<void> {
@@ -324,7 +378,7 @@ export async function loginUser(
     await logActivity(studentUser.administratorId, studentUser, 'LOGIN_SUCCESS', 'Login successful.');
 
   } else { // Administrator login
-    if (!user || user.passwordHash !== password) {
+    if (!user || user.type !== 'administrator' || user.passwordHash !== password) {
       return null;
     }
   }
@@ -337,6 +391,7 @@ export async function loginUser(
   const userIndex = users.findIndex(u => u.id === user.id);
   if (userIndex !== -1) {
       users[userIndex] = updatedUser;
+      persistDatabase();
   }
   return updatedUser;
 }

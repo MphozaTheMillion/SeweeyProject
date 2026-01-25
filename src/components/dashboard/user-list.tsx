@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import type { Student } from "@/lib/auth";
 import { getStudentsByAdminId, suspendStudent, revokeStudent, reactivateStudent } from "@/lib/auth";
 import {
@@ -31,7 +31,7 @@ export function UserList() {
     const [isFormOpen, setIsFormOpen] = useState(false);
     const { toast } = useToast();
 
-    const fetchStudents = async () => {
+    const fetchStudents = useCallback(async () => {
         if (!user || user.type !== 'administrator') {
             setAllStudents([]);
             setIsLoading(false);
@@ -50,13 +50,13 @@ export function UserList() {
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [user, toast]);
 
     useEffect(() => {
         if (user) {
             fetchStudents();
         }
-    }, [user]);
+    }, [user, fetchStudents]);
 
     const groupedStudents = useMemo(() => {
         const studentsToFilter = allStudents;
