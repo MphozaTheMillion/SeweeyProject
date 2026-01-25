@@ -37,17 +37,20 @@ export default function DashboardPage() {
                         </p>
                     </Card>
                 </Link>
-                <Card className="p-6 h-full bg-card opacity-50 cursor-not-allowed">
-                     <div className="flex justify-between items-start">
-                        <div className="mb-4 w-12 h-12 flex items-center justify-center rounded-lg bg-muted">
-                            <History className="w-6 h-6 text-muted-foreground" />
-                        </div>
-                    </div>
-                    <h2 className="text-xl font-semibold mb-1">Activity Logs</h2>
-                    <p className="text-muted-foreground">
-                        (Coming Soon) Review recent administrative actions and system events.
-                    </p>
-                </Card>
+                <Link href="/dashboard/activity" className="block group">
+                  <Card className="p-6 h-full hover:border-primary transition-colors bg-card">
+                      <div className="flex justify-between items-start">
+                          <div className="mb-4 w-12 h-12 flex items-center justify-center rounded-lg bg-primary/10">
+                              <History className="w-6 h-6 text-primary" />
+                          </div>
+                          <ArrowRight className="text-muted-foreground group-hover:translate-x-1 transition-transform" />
+                      </div>
+                      <h2 className="text-xl font-semibold mb-1">Activity Logs</h2>
+                      <p className="text-muted-foreground">
+                          Review recent student logins and card view activities.
+                      </p>
+                  </Card>
+                </Link>
             </div>
         </div>
     );

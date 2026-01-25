@@ -33,6 +33,17 @@ export interface Administrator {
   lastLogin?: string;
 }
 
+export interface ActivityLog {
+  id: string;
+  timestamp: string;
+  studentId: string;
+  studentName: string;
+  type: 'LOGIN_SUCCESS' | 'LOGIN_FAILURE' | 'VIEW_CARD_SUCCESS' | 'VIEW_CARD_FAILURE';
+  message: string;
+  administratorId: string;
+}
+
+
 // Mock database
 let users: User[] = [
   {
@@ -94,6 +105,36 @@ let users: User[] = [
     lastLogin: '2026-01-20T11:00:00Z',
     administratorId: 'adm-1',
   },
+];
+
+let activityLogs: ActivityLog[] = [
+    {
+        id: 'log-1',
+        timestamp: '2026-01-23T04:36:00Z',
+        studentId: 'std-1',
+        studentName: 'Jane Doe',
+        type: 'LOGIN_SUCCESS',
+        message: 'User logged in successfully.',
+        administratorId: 'adm-1'
+    },
+    {
+        id: 'log-2',
+        timestamp: '2026-01-23T03:15:00Z',
+        studentId: 'std-3',
+        studentName: 'Mpho Mphaphudi',
+        type: 'LOGIN_FAILURE',
+        message: 'Attempted login while account is Suspended.',
+        administratorId: 'adm-1'
+    },
+    {
+        id: 'log-3',
+        timestamp: '2026-01-22T10:00:00Z',
+        studentId: 'std-2',
+        studentName: 'John Smith',
+        type: 'LOGIN_FAILURE',
+        message: 'Attempted login while account is Pending.',
+        administratorId: 'adm-1'
+    }
 ];
 
 // --- Admin Functions ---
@@ -195,6 +236,45 @@ export async function activateStudent(token: string, password: string): Promise<
     return student;
 }
 
+// --- Activity Log Functions ---
+
+async function logActivity(
+    administratorId: string,
+    student: { id: string, name: string },
+    type: ActivityLog['type'],
+    message: string
+) {
+    await new Promise(resolve => setTimeout(resolve, 50));
+    const newLog: ActivityLog = {
+        id: `log-${Date.now()}-${Math.random()}`,
+        timestamp: new Date().toISOString(),
+        studentId: student.id,
+        studentName: student.name,
+        type,
+        message,
+        administratorId
+    };
+    activityLogs.unshift(newLog);
+}
+
+export async function logCardViewEvent(studentId: string, success: boolean, reason: string): Promise<void> {
+    await new Promise(resolve => setTimeout(resolve, 100));
+    const student = users.find(u => u.id === studentId && u.type === 'student') as Student | undefined;
+
+    if (!student) return;
+
+    await logActivity(
+        student.administratorId,
+        { id: student.id, name: student.name },
+        success ? 'VIEW_CARD_SUCCESS' : 'VIEW_CARD_FAILURE',
+        reason
+    );
+}
+
+export async function getActivitiesByAdminId(adminId: string): Promise<ActivityLog[]> {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    return activityLogs.filter(log => log.administratorId === adminId);
+}
 
 // --- General Auth ---
 
@@ -209,16 +289,41 @@ export async function loginUser(
       (u) => u.email.toLowerCase() === email.toLowerCase() && u.type === loginType
   );
 
-  if (!user || user.passwordHash !== password) {
-    return null;
-  }
-  
-  if (user.type === 'student' && (user.status === 'Suspended' || user.status === 'Revoked')) {
-      throw new Error(`Your account is currently ${user.status}. Please contact an administrator.`);
-  }
-  
-  if (user.type === 'student' && user.status === 'Pending') {
+  // Handle student login failures for logging
+  if (loginType === 'student') {
+    const studentUser = user as Student | undefined;
+    const potentialUserByEmail = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.type === 'student') as Student | undefined;
+
+    if (!studentUser || studentUser.passwordHash !== password) {
+      if (potentialUserByEmail) { // Found user but password might be wrong
+        await logActivity(potentialUserByEmail.administratorId, potentialUserByEmail, 'LOGIN_FAILURE', 'Invalid password provided.');
+      }
+      return null;
+    }
+    
+    if (studentUser.status === 'Suspended' || studentUser.status === 'Revoked') {
+      const message = `Login attempt failed: account is ${studentUser.status}.`;
+      await logActivity(studentUser.administratorId, studentUser, 'LOGIN_FAILURE', message);
+      throw new Error(`Your account is currently ${studentUser.status}. Please contact an administrator.`);
+    }
+
+    if (studentUser.status === 'Pending') {
+      const message = `Login attempt failed: account is not activated.`;
+      await logActivity(studentUser.administratorId, studentUser, 'LOGIN_FAILURE', message);
       throw new Error(`Your account is not yet activated. Please check your email for an activation link.`);
+    }
+
+    // Student login success
+    await logActivity(studentUser.administratorId, studentUser, 'LOGIN_SUCCESS', 'Login successful.');
+
+  } else { // Administrator login
+    if (!user || user.passwordHash !== password) {
+      return null;
+    }
+  }
+  
+  if (!user) {
+      return null;
   }
 
   const updatedUser = { ...user, lastLogin: new Date().toISOString() };
