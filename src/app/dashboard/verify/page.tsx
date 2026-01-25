@@ -7,7 +7,7 @@ export default function VerifyPage() {
         <div className="flex flex-col gap-4">
              <div>
                 <h1 className="text-3xl font-bold font-headline">
-                    Student Roster
+                    All Users
                 </h1>
                 <p className="text-muted-foreground">Add, view, and manage all student accounts.</p>
             </div>

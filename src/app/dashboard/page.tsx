@@ -31,7 +31,7 @@ export default function DashboardPage() {
                             </div>
                             <ArrowRight className="text-muted-foreground group-hover:translate-x-1 transition-transform" />
                         </div>
-                        <h2 className="text-xl font-semibold mb-1">View Student Roster</h2>
+                        <h2 className="text-xl font-semibold mb-1">View All Users</h2>
                         <p className="text-muted-foreground">
                             Add, manage, and view all student accounts on campus.
                         </p>
