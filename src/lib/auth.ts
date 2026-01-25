@@ -47,8 +47,8 @@ export interface ActivityLog {
 
 // --- Mock Database with localStorage persistence ---
 
-const DB_USERS_KEY = 'unicard-mock-users';
-const DB_LOGS_KEY = 'unicard-mock-activity-logs';
+const DB_USERS_KEY = 'unicard-mock-users-v2';
+const DB_LOGS_KEY = 'unicard-mock-activity-logs-v2';
 
 const initialUsers: User[] = [
   {
