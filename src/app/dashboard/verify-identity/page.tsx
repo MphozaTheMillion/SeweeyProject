@@ -48,11 +48,13 @@ export default function VerifyIdentityPage() {
         description: "You need to create a digital ID card first.",
       });
       router.replace("/dashboard/create");
+      return;
     }
 
+    let stream: MediaStream | null = null;
     const getCameraPermission = async () => {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        stream = await navigator.mediaDevices.getUserMedia({ video: true });
         setHasCameraPermission(true);
 
         if (videoRef.current) {
@@ -69,15 +71,20 @@ export default function VerifyIdentityPage() {
       }
     };
 
-    getCameraPermission();
+    if (!picture) {
+      getCameraPermission();
+    }
     
     return () => {
-        if(videoRef.current && videoRef.current.srcObject) {
+        if (videoRef.current && videoRef.current.srcObject) {
             const stream = videoRef.current.srcObject as MediaStream;
+            stream.getTracks().forEach(track => track.stop());
+            videoRef.current.srcObject = null;
+        } else if (stream) {
             stream.getTracks().forEach(track => track.stop());
         }
     }
-  }, [user, router, toast]);
+  }, [picture, user, router, toast]);
 
   const handleTakePicture = () => {
     if (videoRef.current && canvasRef.current) {
