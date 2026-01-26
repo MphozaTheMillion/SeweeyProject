@@ -3,6 +3,7 @@
 import Image from "next/image";
 import type { Student } from "@/lib/auth";
 import { UnicardLogo } from "@/components/icons/unicard-logo";
+import { User as UserIcon } from "lucide-react";
 
 function QRCodePlaceholder() {
     return (
@@ -49,16 +50,17 @@ export function DigitalIdCard({ user }: { user: Student }) {
 
       <main className="p-6">
         <div className="flex flex-col sm:flex-row items-center gap-6">
-          <div className="relative w-32 h-32 shrink-0 rounded-lg overflow-hidden border-4 border-white/50 shadow-lg">
-            {user.photoUrl && (
+          <div className="relative w-32 h-40 shrink-0 rounded-lg overflow-hidden border-4 border-white/50 shadow-lg flex items-center justify-center bg-black/20">
+            {user.photoUrl ? (
               <Image
                 src={user.photoUrl}
                 alt="User Photo"
                 data-ai-hint="person portrait"
-                width={128}
-                height={128}
+                fill
                 className="object-cover"
               />
+            ) : (
+                <UserIcon className="w-20 h-20 text-white/50" />
             )}
           </div>
           <div className="space-y-1 text-center sm:text-left">

@@ -62,7 +62,6 @@ export function Header() {
           <DropdownMenuTrigger asChild>
             <Button variant="secondary" size="icon" className="rounded-full">
               <Avatar>
-                <AvatarImage src={user?.photoUrl} alt="User avatar" />
                 <AvatarFallback>{getInitials()}</AvatarFallback>
               </Avatar>
               <span className="sr-only">Toggle user menu</span>

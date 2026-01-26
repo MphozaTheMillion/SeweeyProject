@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Camera, Loader2, CheckCircle, XCircle } from "lucide-react";
+import { Camera, Loader2, User, Smile, Eye, XCircle, Info, CheckCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -17,19 +17,20 @@ import {
 import { useAuth } from "@/context/auth-context";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { DigitalIdCard } from "@/components/dashboard/digital-id-card";
+import type { Student } from "@/lib/auth";
 
 const guidelines = [
-    { text: "Eyes must be open and facing the camera", valid: true },
-    { text: "Keep a neutral expression with your mouth closed", valid: true },
-    { text: "Face forward and look directly at the camera", valid: true },
-    { text: "No hats, sunglasses, or anything obscuring the face", valid: false },
-    { text: "Avoid shadows on the face", valid: true },
+    { text: "Photo is from the neck up", valid: true, icon: User },
+    { text: "Look at the camera with a neutral expression", valid: true, icon: Smile },
+    { text: "Eyes are open and clearly visible", valid: true, icon: Eye },
+    { text: "No hats or glasses", valid: false, icon: XCircle },
 ];
 
 
 export default function CreateCardPage() {
   const router = useRouter();
-  const { updateUserData } = useAuth();
+  const { user, updateUserData } = useAuth();
   const { toast } = useToast();
   
   const [picture, setPicture] = useState<string | null>(null);
@@ -61,7 +62,6 @@ export default function CreateCardPage() {
 
     getCameraPermission();
     
-    // Cleanup function to stop video stream
     return () => {
         if(videoRef.current && videoRef.current.srcObject) {
             const stream = videoRef.current.srcObject as MediaStream;
@@ -109,74 +109,117 @@ export default function CreateCardPage() {
     router.push("/dashboard/view");
   };
 
+  const studentUser = user as Student;
+  const previewUser: Student = {
+    ...(studentUser || {
+        type: 'student',
+        id: 'preview',
+        name: 'Student Name',
+        studentNumber: 'S1234567',
+        email: '',
+        courseName: 'Course Name',
+        courseCode: 'CN101',
+        campusName: 'Campus Name',
+        yearOfStudy: 'First Year',
+        status: 'Active',
+        activationToken: null,
+        administratorId: '',
+    }),
+    photoUrl: picture ?? undefined,
+  };
+
+
   return (
-    <Card className="w-full max-w-4xl mx-auto">
-      <CardHeader>
-        <CardTitle className="font-headline text-2xl">Create Your Digital ID</CardTitle>
-        <CardDescription>
-          Follow the guidelines below for a valid ID photo.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="grid md:grid-cols-2 gap-8 items-start">
-        <div className="flex flex-col items-center gap-4">
-          <div className="relative w-full aspect-[4/3] rounded-lg overflow-hidden bg-muted flex items-center justify-center border-2 border-dashed">
-            {picture ? (
-              <Image src={picture} alt="Your picture" fill objectFit="cover" />
-            ) : (
-                <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-            )}
-             <canvas ref={canvasRef} className="hidden" />
-          </div>
-
-          {hasCameraPermission === false && (
-            <Alert variant="destructive">
-                <XCircle className="h-4 w-4"/>
-                <AlertTitle>Camera Access Required</AlertTitle>
-                <AlertDescription>
-                    Please allow camera access to use this feature. Refresh the page after granting permission.
-                </AlertDescription>
-            </Alert>
-          )}
-
-          {hasCameraPermission === null && (
-             <div className="flex items-center text-muted-foreground">
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Requesting camera access...
-             </div>
-          )}
-
+    <div className="w-full max-w-7xl mx-auto flex flex-col gap-8">
+        <div>
+            <h1 className="text-3xl font-bold font-headline">Create Your Digital ID</h1>
+            <p className="text-muted-foreground">Follow the guidelines to ensure your photo is accepted.</p>
         </div>
-        <div className="space-y-6">
-            <h3 className="font-semibold text-lg">Photo Guidelines</h3>
-            <ul className="space-y-4">
-                {guidelines.map((guideline, index) => (
-                    <li key={index} className="flex items-start gap-3">
-                        <div className={`mt-1 w-6 h-6 flex items-center justify-center rounded-full shrink-0 ${guideline.valid ? 'bg-green-100 dark:bg-green-900/50 text-green-600 dark:text-green-400' : 'bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-400'}`}>
-                            {guideline.valid ? <CheckCircle className="w-4 h-4"/> : <XCircle className="w-4 h-4"/>}
+        <div className="grid md:grid-cols-5 gap-8 items-start">
+            <div className="md:col-span-2 flex flex-col gap-4">
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2"><Camera className="w-6 h-6"/> Take Your Photo</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="relative w-full aspect-[4/3] rounded-lg overflow-hidden bg-muted flex items-center justify-center border-2 border-dashed">
+                            {picture ? (
+                                <Image src={picture} alt="Your picture" fill objectFit="cover" />
+                            ) : (
+                                <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
+                            )}
+                            <canvas ref={canvasRef} className="hidden" />
                         </div>
-                        <span className="text-muted-foreground">{guideline.text}</span>
-                    </li>
-                ))}
-            </ul>
-            <p className="text-sm text-muted-foreground pt-4 border-t">Make sure your face is well-lit and centered in the frame before taking the picture.</p>
+                        {hasCameraPermission === false && (
+                            <Alert variant="destructive" className="mt-4">
+                                <XCircle className="h-4 w-4"/>
+                                <AlertTitle>Camera Access Required</AlertTitle>
+                                <AlertDescription>
+                                    Please allow camera access to use this feature.
+                                </AlertDescription>
+                            </Alert>
+                        )}
+                        {hasCameraPermission === null && (
+                            <div className="flex items-center text-muted-foreground mt-4">
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                Requesting camera access...
+                            </div>
+                        )}
+                    </CardContent>
+                    <CardFooter className="flex flex-col gap-2">
+                        {picture ? (
+                            <div className="w-full flex justify-end gap-2">
+                                <Button variant="outline" onClick={() => setPicture(null)} disabled={isLoading}>Retake Picture</Button>
+                                <Button onClick={handleSubmit} disabled={isLoading}>
+                                    {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                                    Submit Picture
+                                </Button>
+                            </div>
+                        ) : (
+                            <Button onClick={handleTakePicture} disabled={!hasCameraPermission || isLoading} className="w-full">
+                                <Camera className="mr-2 h-4 w-4" />
+                                Take Picture
+                            </Button>
+                        )}
+                    </CardFooter>
+                </Card>
+            </div>
+            <div className="md:col-span-3 space-y-8">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Photo Guidelines</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <ul className="space-y-4">
+                            {guidelines.map((guideline, index) => (
+                                <li key={index} className="flex items-center gap-3">
+                                    <div className={`w-8 h-8 flex items-center justify-center rounded-full shrink-0 ${guideline.valid ? 'bg-green-100 dark:bg-green-900/50 text-green-600 dark:text-green-400' : 'bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-400'}`}>
+                                        <guideline.icon className="w-5 h-5"/>
+                                    </div>
+                                    <span className="text-muted-foreground">{guideline.text}</span>
+                                </li>
+                            ))}
+                        </ul>
+                         <div className="mt-6 bg-primary/10 p-4 rounded-lg">
+                            <h4 className="font-semibold mb-2 flex items-center gap-2"><Info className="w-5 h-5 text-primary"/> Why these rules?</h4>
+                            <p className="text-sm text-primary/80">
+                                A clear, professional photo ensures your digital ID is valid for all campus services and verification purposes.
+                            </p>
+                        </div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Card Preview</CardTitle>
+                    </CardHeader>
+                    <CardContent className="flex items-center justify-center p-6 bg-muted/50 rounded-lg">
+                       <div className="scale-90">
+                         <DigitalIdCard user={previewUser} />
+                       </div>
+                    </CardContent>
+                </Card>
+            </div>
         </div>
-      </CardContent>
-      <CardFooter className="flex justify-end gap-2 pt-6 border-t">
-          {picture ? (
-            <>
-                <Button variant="outline" onClick={() => setPicture(null)} disabled={isLoading}>Retake Picture</Button>
-                <Button onClick={handleSubmit} disabled={isLoading}>
-                    {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                    Submit Picture
-                </Button>
-            </>
-          ) : (
-            <Button onClick={handleTakePicture} disabled={!hasCameraPermission || isLoading}>
-                <Camera className="mr-2 h-4 w-4" />
-                Take Picture
-            </Button>
-          )}
-        </CardFooter>
-    </Card>
+    </div>
   );
 }
