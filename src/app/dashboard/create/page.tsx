@@ -24,7 +24,6 @@ const guidelines = [
     { text: "Face forward and look directly at the camera", valid: true },
     { text: "No hats, sunglasses, or anything obscuring the face", valid: false },
     { text: "Avoid shadows on the face", valid: true },
-    { text: "Use a plain, light-colored background", valid: true },
 ];
 
 
