@@ -7,6 +7,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/auth-context";
 import { ArrowRight, Lock, View, Users, History } from "lucide-react";
+import type { Student } from "@/lib/auth";
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -56,56 +57,78 @@ export default function DashboardPage() {
     );
   }
 
+  if (user?.type !== 'student') {
+    // Should be handled by layout, but as a safeguard.
+    return null;
+  }
+
   // Student Dashboard
-  const hasCard = !!user?.photoUrl;
-  const nextCreationDate = new Date("2026-11-23T00:00:00Z");
+  const studentUser = user as Student;
+  const hasCard = !!studentUser.photoUrl;
+  let canCreateCard = !hasCard;
+  let nextCreationDate: Date | null = null;
+
+  if (hasCard && studentUser.cardCreatedAt) {
+    const createdAt = new Date(studentUser.cardCreatedAt);
+    const nextDate = new Date(createdAt);
+    nextDate.setDate(nextDate.getDate() + 365);
+    nextCreationDate = nextDate;
+    canCreateCard = new Date() >= nextCreationDate;
+  } else if (hasCard) {
+    // For users with existing cards but no creation date, we block creation.
+    canCreateCard = false;
+  }
 
   return (
     <div className="flex flex-col gap-8">
       <div>
         <h1 className="text-3xl font-bold font-headline">
-          Welcome, {user?.type === "student" ? user.name : user?.fullName}!
+          Welcome, {user.name}!
         </h1>
         <p className="text-lg text-muted-foreground">
           Manage your digital ID card from here.
         </p>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card
-          className={`p-6 flex flex-col justify-between ${
-            hasCard ? "bg-card" : "bg-card"
-          }`}
-        >
+        <Card className="p-6 flex flex-col justify-between">
           <div>
-            <div className={`mb-4 w-12 h-12 flex items-center justify-center rounded-lg ${hasCard ? "bg-muted" : "bg-primary/10"}`}>
-              <Lock className={`w-6 h-6 ${hasCard ? "text-muted-foreground" : "text-primary"}`} />
+            <div className={`mb-4 w-12 h-12 flex items-center justify-center rounded-lg ${canCreateCard ? 'bg-primary/10' : 'bg-muted'}`}>
+              <Lock className={`w-6 h-6 ${canCreateCard ? 'text-primary' : 'text-muted-foreground'}`} />
             </div>
             <h2 className="text-xl font-semibold mb-1">Create Digital Card</h2>
-            {hasCard ? (
+            {canCreateCard ? (
+              <p className="text-muted-foreground mb-4">
+                {hasCard ? "You're eligible for a new card. Create one now." : "Complete your profile by creating your digital ID."}
+              </p>
+            ) : (
               <>
                 <p className="text-sm font-medium text-muted-foreground">Unavailable</p>
-                <p className="text-sm text-muted-foreground mt-4">
-                  You can create a new card on{" "}
-                  {nextCreationDate.toLocaleDateString("en-US", {
-                    month: "long",
-                    day: "numeric",
-                    year: "numeric",
-                  })}
-                  .
-                </p>
+                {nextCreationDate ? (
+                  <p className="text-sm text-muted-foreground mt-4">
+                    You can create a new card on{" "}
+                    {nextCreationDate.toLocaleDateString("en-US", {
+                      month: "long",
+                      day: "numeric",
+                      year: "numeric",
+                    })}
+                    .
+                  </p>
+                ) : (
+                  <p className="text-sm text-muted-foreground mt-4">
+                    You can create a new card after your current one expires.
+                  </p>
+                )}
               </>
-            ) : (
-                <>
-                    <p className="text-muted-foreground mb-4">Complete your profile by creating your digital ID.</p>
-                     <Button asChild className="w-full sm:w-auto mt-auto">
-                        <Link href="/dashboard/create">
-                            Create ID <ArrowRight className="ml-2 h-4 w-4" />
-                        </Link>
-                    </Button>
-                </>
             )}
           </div>
-          {!hasCard && <div className="mt-auto"/> /* to push button to bottom */}
+          
+          {canCreateCard && (
+            <Button asChild className="w-full sm:w-auto mt-auto">
+              <Link href="/dashboard/create">
+                {hasCard ? "Create New ID" : "Create ID"} <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
+          )}
         </Card>
         
         <Link href={hasCard ? "/dashboard/verify-identity" : "#"} className={`block ${!hasCard ? 'opacity-50 cursor-not-allowed' : ''}`}>

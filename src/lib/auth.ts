@@ -15,6 +15,7 @@ export interface Student {
   yearOfStudy: 'First Year' | 'Second Year' | 'Third Year' | 'Fourth Year';
   passwordHash?: string; // Optional until student activates account
   photoUrl?: string;
+  cardCreatedAt?: string;
   lastLogin?: string;
   status: 'Pending' | 'Active' | 'Suspended' | 'Revoked';
   activationToken: string | null;

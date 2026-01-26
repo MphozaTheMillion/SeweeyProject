@@ -98,7 +98,7 @@ export default function CreateCardPage() {
     setIsLoading(true);
     await new Promise((resolve) => setTimeout(resolve, 1500));
     
-    updateUserData({ photoUrl: picture });
+    updateUserData({ photoUrl: picture, cardCreatedAt: new Date().toISOString() });
 
     toast({
       title: "Success!",
