@@ -9,8 +9,6 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -18,6 +16,7 @@ import { useAuth } from "@/context/auth-context";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { logCardViewEvent } from "@/lib/auth";
+import { verifyFace } from "@/ai/flows/verify-face-flow";
 
 const guidelines = [
     { text: "Photo is from the neck up", valid: true, icon: User },
@@ -104,26 +103,58 @@ export default function VerifyIdentityPage() {
       return;
     }
 
-    setIsLoading(true);
-    
-    // Simulate verification delay
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    
-    // In a real app, you would send the 'picture' to a face verification service
-    // and compare it against the user's stored photo.
-    // For this prototype, we'll assume it's always successful.
-
-    if(user && user.type === 'student'){
-      logCardViewEvent(user.id, true, "Identity verified successfully. Digital ID card viewed.");
+    if (!user || !user.photoUrl) {
+        toast({
+            variant: "destructive",
+            title: "Verification Error",
+            description: "Your original ID photo could not be found.",
+        });
+        return;
     }
 
-    toast({
-      title: "Verification Successful!",
-      description: "You will now be redirected to your digital ID card.",
-    });
+    setIsLoading(true);
+    
+    try {
+        const verificationResult = await verifyFace({
+            originalPhotoDataUri: user.photoUrl,
+            verificationPhotoDataUri: picture,
+        });
 
-    setIsLoading(false);
-    router.push("/dashboard/view");
+        if (verificationResult.isMatch) {
+            if(user && user.type === 'student'){
+                logCardViewEvent(user.id, true, "Identity verified successfully. Digital ID card viewed.");
+            }
+            toast({
+                title: "Verification Successful!",
+                description: verificationResult.reason,
+            });
+            router.push("/dashboard/view");
+        } else {
+            if(user && user.type === 'student'){
+                logCardViewEvent(user.id, false, `Identity verification failed: ${verificationResult.reason}`);
+            }
+            toast({
+                variant: "destructive",
+                title: "Verification Failed",
+                description: verificationResult.reason || "The photo you took does not appear to match your ID photo. Please try again.",
+                duration: 8000,
+            });
+            setPicture(null); // Reset picture so user has to retake it.
+        }
+
+    } catch (error) {
+        console.error("Verification AI error:", error);
+        if(user && user.type === 'student'){
+            logCardViewEvent(user.id, false, "Identity verification failed due to a system error.");
+        }
+        toast({
+            variant: "destructive",
+            title: "Verification Error",
+            description: "An unexpected error occurred during verification. Please try again later.",
+        });
+    } finally {
+        setIsLoading(false);
+    }
   };
 
   return (
