@@ -60,7 +60,7 @@ export function Header() {
         ) : (
             <>
                 <Link href="/dashboard/create" className="text-foreground/60 hover:text-foreground transition-colors">Create Card</Link>
-                <Link href="/dashboard/view" className="text-foreground/60 hover:text-foreground transition-colors">View Card</Link>
+                <Link href="/dashboard/verify-identity" className="text-foreground/60 hover:text-foreground transition-colors">View Card</Link>
             </>
         )}
       </nav>
