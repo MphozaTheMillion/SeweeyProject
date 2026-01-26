@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Camera, Loader2, User, Smile, Eye, XCircle, Info, CheckCircle } from "lucide-react";
+import { Camera, Loader2, User, Smile, Eye, XCircle, Info } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -19,6 +19,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { DigitalIdCard } from "@/components/dashboard/digital-id-card";
 import type { Student } from "@/lib/auth";
+import { logCardCreationEvent } from "@/lib/auth";
 
 const guidelines = [
     { text: "Photo is from the neck up", valid: true, icon: User },
@@ -99,6 +100,10 @@ export default function CreateCardPage() {
     await new Promise((resolve) => setTimeout(resolve, 1500));
     
     updateUserData({ photoUrl: picture, cardCreatedAt: new Date().toISOString() });
+
+    if (user && user.type === 'student') {
+      logCardCreationEvent(user.id, true, 'Digital ID card created successfully.');
+    }
 
     toast({
       title: "Success!",

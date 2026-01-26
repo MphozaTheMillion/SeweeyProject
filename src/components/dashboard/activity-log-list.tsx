@@ -13,25 +13,29 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Loader2, LogIn, Eye, EyeOff, AlertCircle } from "lucide-react";
+import { Loader2, LogIn, Eye, EyeOff, AlertCircle, CheckCircle, UserPlus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { DigitalIdCard } from "./digital-id-card";
 
-const activityIcons = {
+const activityIcons: { [key in ActivityLog['type']]: JSX.Element } = {
     LOGIN_SUCCESS: <LogIn className="w-4 h-4 text-green-500" />,
     LOGIN_FAILURE: <AlertCircle className="w-4 h-4 text-red-500" />,
     VIEW_CARD_SUCCESS: <Eye className="w-4 h-4 text-blue-500" />,
     VIEW_CARD_FAILURE: <EyeOff className="w-4 h-4 text-yellow-500" />,
+    CARD_CREATION_SUCCESS: <UserPlus className="w-4 h-4 text-purple-500" />,
+    CARD_CREATION_FAILURE: <AlertCircle className="w-4 h-4 text-red-500" />,
 }
 
-const activityText = {
+const activityText: { [key in ActivityLog['type']]: string } = {
     LOGIN_SUCCESS: "Successful Login",
     LOGIN_FAILURE: "Failed Login Attempt",
     VIEW_CARD_SUCCESS: "Card Viewed",
     VIEW_CARD_FAILURE: "Card View Failed",
+    CARD_CREATION_SUCCESS: "Card Created",
+    CARD_CREATION_FAILURE: "Card Creation Failed",
 }
 
 const activityBadgeVariant: { [key in ActivityLog['type']]: 'default' | 'destructive' | 'secondary' | 'outline' } = {
@@ -39,6 +43,8 @@ const activityBadgeVariant: { [key in ActivityLog['type']]: 'default' | 'destruc
     LOGIN_FAILURE: 'destructive',
     VIEW_CARD_SUCCESS: 'secondary',
     VIEW_CARD_FAILURE: 'outline',
+    CARD_CREATION_SUCCESS: 'secondary',
+    CARD_CREATION_FAILURE: 'destructive',
 }
 
 const statusBadgeVariant: { [key in Student['status']]: 'default' | 'secondary' | 'destructive' | 'outline' } = {
