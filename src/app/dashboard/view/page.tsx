@@ -8,6 +8,7 @@ import { Loader2, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import type { Student } from "@/lib/auth";
+import html2canvas from "html2canvas";
 
 export default function ViewCardPage() {
   const { user, isLoading } = useAuth();
@@ -21,13 +22,15 @@ export default function ViewCardPage() {
   }, [user, isLoading, router]);
   
   const handleDownload = () => {
-    if (user?.photoUrl) {
-      const link = document.createElement('a');
-      link.href = user.photoUrl;
-      link.download = `digital-id-${user.id}.jpg`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+    if (cardRef.current) {
+      html2canvas(cardRef.current, { useCORS: true, allowTaint: true }).then((canvas) => {
+        const link = document.createElement('a');
+        link.href = canvas.toDataURL('image/png');
+        link.download = `digital-id-${user?.id}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      });
     }
   };
 
