@@ -48,8 +48,8 @@ export interface ActivityLog {
 
 // --- Mock Database with localStorage persistence ---
 
-const DB_USERS_KEY = 'unicard-mock-users-v4';
-const DB_LOGS_KEY = 'unicard-mock-activity-logs-v4';
+const DB_USERS_KEY = 'unicard-mock-users-v5';
+const DB_LOGS_KEY = 'unicard-mock-activity-logs-v5';
 
 const initialUsers: User[] = [
   {
@@ -73,7 +73,12 @@ function getUsersFromStorage(): User[] {
     if (typeof window === 'undefined') return JSON.parse(JSON.stringify(initialUsers));
     try {
         const stored = localStorage.getItem(DB_USERS_KEY);
-        return stored ? JSON.parse(stored) : JSON.parse(JSON.stringify(initialUsers));
+        // On first load, if the key doesn't exist, initialize it.
+        if (!stored) {
+            localStorage.setItem(DB_USERS_KEY, JSON.stringify(initialUsers));
+            return initialUsers;
+        }
+        return JSON.parse(stored);
     } catch {
         return JSON.parse(JSON.stringify(initialUsers));
     }
@@ -83,7 +88,11 @@ function getLogsFromStorage(): ActivityLog[] {
     if (typeof window === 'undefined') return JSON.parse(JSON.stringify(initialActivityLogs));
     try {
         const stored = localStorage.getItem(DB_LOGS_KEY);
-        return stored ? JSON.parse(stored) : JSON.parse(JSON.stringify(initialActivityLogs));
+        if (!stored) {
+            localStorage.setItem(DB_LOGS_KEY, JSON.stringify(initialActivityLogs));
+            return initialActivityLogs;
+        }
+        return JSON.parse(stored);
     } catch {
         return JSON.parse(JSON.stringify(initialActivityLogs));
     }
@@ -91,21 +100,16 @@ function getLogsFromStorage(): ActivityLog[] {
 
 function persistUsers(users: User[]) {
     if (typeof window !== 'undefined') {
-        localStorage.setItem(DB_USERS_KEY, JSON.stringify(users));
+        localStorage.setItem(DB_USERS_KEY, JSON.stringify(users, null, 2));
     }
 }
 
 function persistLogs(logs: ActivityLog[]) {
     if (typeof window !== 'undefined') {
-        localStorage.setItem(DB_LOGS_KEY, JSON.stringify(logs));
+        localStorage.setItem(DB_LOGS_KEY, JSON.stringify(logs, null, 2));
     }
 }
 
-// Ensure the DB is initialized once.
-if (typeof window !== 'undefined' && !localStorage.getItem(DB_USERS_KEY)) {
-    persistUsers(initialUsers);
-    persistLogs(initialActivityLogs);
-}
 
 // --- Admin Functions ---
 
@@ -129,8 +133,6 @@ export async function addStudent(
   users.push(newStudent);
   persistUsers(users);
   
-  // In a real app, you would integrate an email service here.
-  // For this prototype, we're logging the activation link to the console.
   console.log(`
     --- 📧 SIMULATED EMAIL 📧 ---
     To: ${newStudent.email}
@@ -138,9 +140,10 @@ export async function addStudent(
 
     Hello ${newStudent.name},
 
-    Welcome to Unicard! Please activate your account by clicking the link below:
-    http://localhost:9002/auth/activate?token=${newStudent.activationToken}
-
+    Welcome to Unicard! Please activate your account by visiting the link below.
+    In this prototype, you can click the link that appears in the success message after adding a student.
+    
+    Activation Link: /auth/activate?token=${newStudent.activationToken}
     -----------------------------
   `);
 
@@ -199,6 +202,19 @@ export async function revokeStudent(studentId: string): Promise<User> {
     return users[userIndex];
 }
 
+export async function deleteStudent(studentId: string): Promise<{ success: boolean }> {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    const users = getUsersFromStorage();
+    const userIndex = users.findIndex(u => u.id === studentId && u.type === 'student');
+    if (userIndex === -1) {
+        throw new Error('Student not found.');
+    }
+    
+    users.splice(userIndex, 1);
+    persistUsers(users);
+    return { success: true };
+}
+
 export async function reactivateStudent(studentId: string): Promise<User> {
     await new Promise(resolve => setTimeout(resolve, 300));
     const users = getUsersFromStorage();
@@ -214,6 +230,7 @@ export async function reactivateStudent(studentId: string): Promise<User> {
 // --- Student Functions ---
 
 export async function updateStudentData(studentId: string, dataToUpdate: Partial<Student>): Promise<Student> {
+    await new Promise(resolve => setTimeout(resolve, 200));
     const users = getUsersFromStorage();
     const userIndex = users.findIndex(u => u.id === studentId && u.type === 'student');
 
@@ -224,6 +241,16 @@ export async function updateStudentData(studentId: string, dataToUpdate: Partial
     const updatedStudent = { ...users[userIndex], ...dataToUpdate } as Student;
     users[userIndex] = updatedStudent;
     persistUsers(users);
+    
+    // Also update current user in session storage if they are the one being edited
+    if (typeof window !== 'undefined') {
+        const sessionUser = JSON.parse(localStorage.getItem('campus-user') || '{}');
+        if (sessionUser && sessionUser.id === studentId) {
+            const newSessionUser = { ...sessionUser, ...dataToUpdate };
+            localStorage.setItem('campus-user', JSON.stringify(newSessionUser));
+        }
+    }
+    
     return updatedStudent;
 }
 

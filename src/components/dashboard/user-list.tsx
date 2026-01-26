@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo, useCallback } from "react";
 import type { Student } from "@/lib/auth";
-import { getStudentsByAdminId, suspendStudent, revokeStudent, reactivateStudent } from "@/lib/auth";
+import { getStudentsByAdminId, suspendStudent, deleteStudent, reactivateStudent } from "@/lib/auth";
 import {
     Table,
     TableBody,
@@ -11,7 +11,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import { Loader2, UserPlus, BadgeCheck, Ban, Trash2, Search } from "lucide-react";
+import { Loader2, UserPlus, BadgeCheck, Ban, Trash2, Search, Pencil } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
@@ -20,6 +20,18 @@ import { AddStudentForm } from "./add-student-form";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/context/auth-context";
+import { EditStudentForm } from "./edit-student-form";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 type GroupedStudents = Record<string, Record<string, Student[]>>;
 
@@ -28,7 +40,8 @@ export function UserList() {
     const [allStudents, setAllStudents] = useState<Student[]>([]);
     const [searchQuery, setSearchQuery] = useState("");
     const [isLoading, setIsLoading] = useState(true);
-    const [isFormOpen, setIsFormOpen] = useState(false);
+    const [isAddFormOpen, setIsAddFormOpen] = useState(false);
+    const [editingStudent, setEditingStudent] = useState<Student | null>(null);
     const { toast } = useToast();
 
     const fetchStudents = useCallback(async () => {
@@ -130,7 +143,7 @@ export function UserList() {
                         className="pl-10 w-full"
                     />
                 </div>
-                 <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
+                 <Dialog open={isAddFormOpen} onOpenChange={setIsAddFormOpen}>
                     <DialogTrigger asChild>
                         <Button className="w-full sm:w-auto">
                             <UserPlus className="mr-2" />
@@ -142,7 +155,7 @@ export function UserList() {
                             <DialogTitle>Add New Student</DialogTitle>
                         </DialogHeader>
                         <AddStudentForm onSuccess={() => {
-                            setIsFormOpen(false);
+                            setIsAddFormOpen(false);
                             fetchStudents();
                         }} />
                     </DialogContent>
@@ -170,7 +183,7 @@ export function UserList() {
                                                         <TableHead>Student Number</TableHead>
                                                         <TableHead className="text-center">Status</TableHead>
                                                         <TableHead>Last Login</TableHead>
-                                                        <TableHead className="text-center w-[250px]">Actions</TableHead>
+                                                        <TableHead className="text-center w-[340px]">Actions</TableHead>
                                                     </TableRow>
                                                 </TableHeader>
                                                 <TableBody>
@@ -184,7 +197,10 @@ export function UserList() {
                                                                 </Badge>
                                                             </TableCell>
                                                             <TableCell>{student.lastLogin ? format(new Date(student.lastLogin), "PP, p") : 'N/A'}</TableCell>
-                                                            <TableCell className="text-center space-x-2">
+                                                            <TableCell className="text-center space-x-1">
+                                                                <Button variant="outline" size="sm" onClick={() => setEditingStudent(student)}>
+                                                                    <Pencil className="w-4 h-4 mr-1"/> Edit
+                                                                </Button>
                                                                 {student.status === 'Suspended' || student.status === 'Revoked' ? (
                                                                     <Button variant="outline" size="sm" onClick={() => handleAction(reactivateStudent, student.id, `${student.name} has been reactivated.`)}>
                                                                         <BadgeCheck className="w-4 h-4 mr-1"/>
@@ -196,10 +212,28 @@ export function UserList() {
                                                                         Suspend
                                                                     </Button>
                                                                 )}
-                                                                <Button variant="destructive" size="sm" onClick={() => handleAction(revokeStudent, student.id, `${student.name}'s access has been revoked.`)}>
-                                                                    <Trash2 className="w-4 h-4 mr-1"/>
-                                                                    Revoke
-                                                                </Button>
+                                                                <AlertDialog>
+                                                                    <AlertDialogTrigger asChild>
+                                                                        <Button variant="destructive" size="sm">
+                                                                            <Trash2 className="w-4 h-4 mr-1"/>
+                                                                            Remove
+                                                                        </Button>
+                                                                    </AlertDialogTrigger>
+                                                                    <AlertDialogContent>
+                                                                        <AlertDialogHeader>
+                                                                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                                                                        <AlertDialogDescription>
+                                                                            This action cannot be undone. This will permanently delete {student.name}'s account.
+                                                                        </AlertDialogDescription>
+                                                                        </AlertDialogHeader>
+                                                                        <AlertDialogFooter>
+                                                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                                        <AlertDialogAction onClick={() => handleAction(deleteStudent, student.id, `${student.name} has been removed.`)}>
+                                                                            Remove
+                                                                        </AlertDialogAction>
+                                                                        </AlertDialogFooter>
+                                                                    </AlertDialogContent>
+                                                                </AlertDialog>
                                                             </TableCell>
                                                         </TableRow>
                                                     ))}
@@ -220,6 +254,23 @@ export function UserList() {
                     </div>
                 </div>
             )}
+
+            <Dialog open={!!editingStudent} onOpenChange={(isOpen) => { if (!isOpen) setEditingStudent(null)}}>
+                <DialogContent className="sm:max-w-[625px] max-h-[90vh] overflow-y-auto">
+                    <DialogHeader>
+                        <DialogTitle>Edit Student Details</DialogTitle>
+                    </DialogHeader>
+                    {editingStudent && 
+                        <EditStudentForm 
+                            student={editingStudent} 
+                            onSuccess={() => {
+                                setEditingStudent(null);
+                                fetchStudents();
+                            }}
+                        />
+                    }
+                </DialogContent>
+            </Dialog>
         </>
     );
 }

@@ -15,6 +15,14 @@ import {
 import { useAuth } from "@/context/auth-context";
 import { UnicardLogo } from "@/components/icons/unicard-logo";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { ProfileView } from "./profile-view";
 
 export function Header() {
   const { user, logout } = useAuth();
@@ -62,6 +70,9 @@ export function Header() {
           <DropdownMenuTrigger asChild>
             <Button variant="secondary" size="icon" className="rounded-full">
               <Avatar>
+                 {user?.photoUrl && (
+                    <AvatarImage src={user.photoUrl} alt={user.type === 'student' ? user.name : user.fullName} />
+                )}
                 <AvatarFallback>{getInitials()}</AvatarFallback>
               </Avatar>
               <span className="sr-only">Toggle user menu</span>
@@ -70,10 +81,20 @@ export function Header() {
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>My Account</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem disabled>
-                <UserIcon className="mr-2 h-4 w-4"/>
-                Profile
-            </DropdownMenuItem>
+             <Dialog>
+              <DialogTrigger asChild>
+                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                  <UserIcon className="mr-2 h-4 w-4" />
+                  Profile
+                </DropdownMenuItem>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                  <DialogTitle>My Profile</DialogTitle>
+                </DialogHeader>
+                <ProfileView />
+              </DialogContent>
+            </Dialog>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout} className="text-destructive focus:text-destructive focus:bg-destructive/10">
               <LogOut className="mr-2 h-4 w-4" />
