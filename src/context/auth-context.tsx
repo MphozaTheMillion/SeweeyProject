@@ -7,7 +7,7 @@ import React, {
   useEffect,
   ReactNode,
 } from "react";
-import type { User } from "@/lib/auth";
+import { User, Student, updateStudentData } from "@/lib/auth";
 
 interface AuthContextType {
   user: User | null;
@@ -52,6 +52,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (currentUser) {
         const newUser = { ...currentUser, ...updatedData };
         localStorage.setItem("campus-user", JSON.stringify(newUser));
+
+        // Also update the main user database if it's a student
+        if (newUser.type === 'student') {
+            updateStudentData(newUser.id, updatedData as Partial<Student>).catch(err => {
+                console.error("Failed to sync user update to main DB:", err);
+                // In a real app, you might want to handle this error, e.g., by showing a toast
+            });
+        }
+        
         return newUser;
       }
       return null;

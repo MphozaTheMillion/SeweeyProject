@@ -94,6 +94,8 @@ function initializeDatabase() {
         if (localStorage.getItem('unicard-mock-users-v2')) {
             localStorage.removeItem('unicard-mock-users-v2');
             localStorage.removeItem('unicard-mock-activity-logs-v2');
+            localStorage.removeItem(DB_USERS_KEY);
+            localStorage.removeItem(DB_LOGS_KEY);
             users = JSON.parse(JSON.stringify(initialUsers));
             activityLogs = JSON.parse(JSON.stringify(initialActivityLogs));
         }
@@ -229,6 +231,20 @@ export async function reactivateStudent(studentId: string): Promise<User> {
 
 
 // --- Student Functions ---
+
+export async function updateStudentData(studentId: string, dataToUpdate: Partial<Student>): Promise<Student> {
+    initializeDatabase();
+    const userIndex = users.findIndex(u => u.id === studentId && u.type === 'student');
+
+    if (userIndex === -1) {
+        throw new Error('Student not found.');
+    }
+
+    const updatedStudent = { ...users[userIndex], ...dataToUpdate } as Student;
+    users[userIndex] = updatedStudent;
+    persistDatabase();
+    return updatedStudent;
+}
 
 export async function activateStudent(token: string): Promise<Student> {
     initializeDatabase();
