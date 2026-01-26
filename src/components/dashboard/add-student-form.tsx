@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -196,12 +195,6 @@ export function AddStudentForm({ onSuccess }: AddStudentFormProps) {
                 </Select>
             <FormMessage /></FormItem>
         )} />
-
-        <div className="md:col-span-2 pt-2">
-            <FormDescription>
-                An activation link will be generated for the student's account. In a real app, this would be sent via email.
-            </FormDescription>
-        </div>
 
         <div className="md:col-span-2 flex justify-end pt-4">
             <Button type="submit" disabled={isLoading}>
