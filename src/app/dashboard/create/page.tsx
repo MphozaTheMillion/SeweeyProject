@@ -73,7 +73,7 @@ export default function CreateCardPage() {
   const handleTakePicture = () => {
     if (videoRef.current && canvasRef.current) {
       const video = videoRef.current;
-      const canvas = canvasRef.current;
+      const canvas = canvas.current;
       canvas.width = video.videoWidth;
       canvas.height = video.videoHeight;
       const context = canvas.getContext("2d");
@@ -106,7 +106,7 @@ export default function CreateCardPage() {
     });
 
     setIsLoading(false);
-    router.push("/dashboard/view");
+    router.push("/dashboard");
   };
 
   const studentUser = user as Student;

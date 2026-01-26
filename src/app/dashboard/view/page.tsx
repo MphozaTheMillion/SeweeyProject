@@ -8,26 +8,15 @@ import { Loader2, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import type { Student } from "@/lib/auth";
-import { logCardViewEvent } from "@/lib/auth";
 
 export default function ViewCardPage() {
   const { user, isLoading } = useAuth();
   const router = useRouter();
   const cardRef = useRef<HTMLDivElement>(null);
-  const hasLoggedView = useRef(false);
 
   useEffect(() => {
-    if (isLoading || !user || user.type !== 'student' || hasLoggedView.current) {
-      return;
-    }
-
-    if (!user.photoUrl) {
-      logCardViewEvent(user.id, false, "User has not created a card yet. Redirecting to create page.");
-      hasLoggedView.current = true;
+    if (!isLoading && user && user.type === 'student' && !user.photoUrl) {
       router.replace("/dashboard/create");
-    } else {
-      logCardViewEvent(user.id, true, "Digital ID card viewed successfully.");
-      hasLoggedView.current = true;
     }
   }, [user, isLoading, router]);
   

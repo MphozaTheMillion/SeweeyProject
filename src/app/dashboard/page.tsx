@@ -108,7 +108,7 @@ export default function DashboardPage() {
           {!hasCard && <div className="mt-auto"/> /* to push button to bottom */}
         </Card>
         
-        <Link href={hasCard ? "/dashboard/view" : "#"} className={`block ${!hasCard ? 'opacity-50 cursor-not-allowed' : ''}`}>
+        <Link href={hasCard ? "/dashboard/verify-identity" : "#"} className={`block ${!hasCard ? 'opacity-50 cursor-not-allowed' : ''}`}>
           <Card className="p-6 h-full group hover:border-primary transition-colors bg-card">
             <div className="flex justify-between items-start">
               <div className="mb-4 w-12 h-12 flex items-center justify-center rounded-lg bg-primary/10">
