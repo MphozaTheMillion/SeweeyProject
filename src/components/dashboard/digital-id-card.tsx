@@ -5,35 +5,6 @@ import type { Student } from "@/lib/auth";
 import { UnicardLogo } from "@/components/icons/unicard-logo";
 import { User as UserIcon } from "lucide-react";
 
-function QRCodePlaceholder() {
-    return (
-        <svg viewBox="0 0 256 256" className="w-full h-full">
-            <rect width="256" height="256" fill="white" />
-            <rect width="64" height="64" x="32" y="32" fill="black" />
-            <rect width="32" height="32" x="48" y="48" fill="white" />
-            <rect width="64" height="64" x="160" y="32" fill="black" />
-            <rect width="32" height="32" x="176" y="48" fill="white" />
-            <rect width="64" height="64" x="32" y="160" fill="black" />
-            <rect width="32" height="32" x="48" y="176" fill="white" />
-            <rect width="16" height="16" x="112" y="32" fill="black" />
-            <rect width="16" height="16" x="128" y="48" fill="black" />
-            <rect width="16" height="16" x="96" y="64" fill="black" />
-            <rect width="16" height="16" x="112" y="80" fill="black" />
-            <rect width="16" height="16" x="128" y="96" fill="black" />
-            <rect width="16" height="16" x="144" y="80" fill="black" />
-            <rect width="16" height="16" x="160" y="112" fill="black" />
-            <rect width="16" height="16" x="176" y="128" fill="black" />
-            <rect width="16" height="16" x="192" y="144" fill="black" />
-            <rect width="16" height="16" x="208" y="160" fill="black" />
-            <rect width="16" height="16" x="160" y="160" fill="black" />
-            <rect width="16" height="16" x="112" y="128" fill="black" />
-            <rect width="16" height="16" x="96" y="144" fill="black" />
-            <rect width="16" height="16" x="80" y="112" fill="black" />
-        </svg>
-    )
-}
-
-
 export function DigitalIdCard({ user }: { user: Student }) {
 
   return (
@@ -73,23 +44,18 @@ export function DigitalIdCard({ user }: { user: Student }) {
           </div>
         </div>
 
-        <div className="mt-6 grid grid-cols-5 gap-4 items-center">
-            <div className="col-span-3 space-y-3 text-sm">
-                <div className="grid grid-cols-3">
-                    <span className="font-semibold text-white/70 col-span-1">Course</span>
-                    <span className="col-span-2">{user.courseName} ({user.courseCode})</span>
-                </div>
-                 <div className="grid grid-cols-3">
-                    <span className="font-semibold text-white/70 col-span-1">Year</span>
-                    <span className="col-span-2">{user.yearOfStudy}</span>
-                </div>
-                 <div className="grid grid-cols-3">
-                    <span className="font-semibold text-white/70 col-span-1">Campus</span>
-                    <span className="col-span-2">{user.campusName}</span>
-                </div>
+        <div className="mt-6 space-y-3 text-sm">
+            <div className="grid grid-cols-3">
+                <span className="font-semibold text-white/70 col-span-1">Course</span>
+                <span className="col-span-2">{user.courseName} ({user.courseCode})</span>
             </div>
-            <div className="col-span-2 p-1 bg-white rounded-md shadow-inner">
-                <QRCodePlaceholder />
+            <div className="grid grid-cols-3">
+                <span className="font-semibold text-white/70 col-span-1">Year</span>
+                <span className="col-span-2">{user.yearOfStudy}</span>
+            </div>
+            <div className="grid grid-cols-3">
+                <span className="font-semibold text-white/70 col-span-1">Campus</span>
+                <span className="col-span-2">{user.campusName}</span>
             </div>
         </div>
       </main>
