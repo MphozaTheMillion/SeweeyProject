@@ -102,19 +102,22 @@ export default function DashboardPage() {
               </p>
             ) : (
               <>
-                <p className="text-sm font-medium text-muted-foreground">Unavailable</p>
+                <p className="text-muted-foreground mb-4">
+                  You have an active digital ID.
+                </p>
                 {nextCreationDate ? (
-                  <p className="text-sm text-muted-foreground mt-4">
+                  <p className="text-sm text-muted-foreground">
                     You can create a new card on{" "}
-                    {nextCreationDate.toLocaleDateString("en-US", {
-                      month: "long",
-                      day: "numeric",
-                      year: "numeric",
-                    })}
-                    .
+                    <span className="font-semibold text-foreground">
+                      {nextCreationDate.toLocaleDateString("en-US", {
+                        month: "long",
+                        day: "numeric",
+                        year: "numeric",
+                      })}
+                    </span>.
                   </p>
                 ) : (
-                  <p className="text-sm text-muted-foreground mt-4">
+                  <p className="text-sm text-muted-foreground">
                     You can create a new card after your current one expires.
                   </p>
                 )}
