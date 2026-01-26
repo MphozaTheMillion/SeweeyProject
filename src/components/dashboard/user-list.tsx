@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo, useCallback } from "react";
 import type { Student } from "@/lib/auth";
-import { getStudentsByAdminId, suspendStudent, deleteStudent, reactivateStudent } from "@/lib/auth";
+import { getStudentsByAdminId, suspendStudent, deleteStudent, reactivateStudent, revokeStudent } from "@/lib/auth";
 import {
     Table,
     TableBody,
@@ -11,7 +11,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import { Loader2, UserPlus, BadgeCheck, Ban, Trash2, Search, Pencil } from "lucide-react";
+import { Loader2, UserPlus, BadgeCheck, Ban, Trash2, Search, Pencil, ShieldOff } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
@@ -183,7 +183,7 @@ export function UserList() {
                                                         <TableHead>Student Number</TableHead>
                                                         <TableHead className="text-center">Status</TableHead>
                                                         <TableHead>Last Login</TableHead>
-                                                        <TableHead className="text-center w-[340px]">Actions</TableHead>
+                                                        <TableHead className="text-center w-[420px]">Actions</TableHead>
                                                     </TableRow>
                                                 </TableHeader>
                                                 <TableBody>
@@ -207,10 +207,34 @@ export function UserList() {
                                                                         Re-activate
                                                                     </Button>
                                                                 ): (
-                                                                    <Button variant="outline" size="sm" onClick={() => handleAction(suspendStudent, student.id, `${student.name} has been suspended.`)}>
-                                                                        <Ban className="w-4 h-4 mr-1"/>
-                                                                        Suspend
-                                                                    </Button>
+                                                                    <>
+                                                                        <Button variant="outline" size="sm" onClick={() => handleAction(suspendStudent, student.id, `${student.name} has been suspended.`)}>
+                                                                            <Ban className="w-4 h-4 mr-1"/>
+                                                                            Suspend
+                                                                        </Button>
+                                                                        <AlertDialog>
+                                                                            <AlertDialogTrigger asChild>
+                                                                                <Button variant="outline" size="sm">
+                                                                                    <ShieldOff className="w-4 h-4 mr-1"/>
+                                                                                    Revoke
+                                                                                </Button>
+                                                                            </AlertDialogTrigger>
+                                                                            <AlertDialogContent>
+                                                                                <AlertDialogHeader>
+                                                                                <AlertDialogTitle>Are you sure you want to revoke this student's access?</AlertDialogTitle>
+                                                                                <AlertDialogDescription>
+                                                                                    This will revoke the student's access. The student will not be able to log in until their account is re-activated.
+                                                                                </AlertDialogDescription>
+                                                                                </AlertDialogHeader>
+                                                                                <AlertDialogFooter>
+                                                                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                                                <AlertDialogAction onClick={() => handleAction(revokeStudent, student.id, `${student.name}'s access has been revoked.`)}>
+                                                                                    Revoke Access
+                                                                                </AlertDialogAction>
+                                                                                </AlertDialogFooter>
+                                                                            </AlertDialogContent>
+                                                                        </AlertDialog>
+                                                                    </>
                                                                 )}
                                                                 <AlertDialog>
                                                                     <AlertDialogTrigger asChild>
