@@ -174,6 +174,7 @@ export async function addAdministrator(
     department: adminData.department,
     campusName: adminData.campusName,
     passwordHash: adminData.password, // In a real app, hash this!
+    photoUrl: `https://picsum.photos/seed/${adminData.workId}/400/400`,
   };
   users.push(newAdmin);
   persistUsers(users);
@@ -244,10 +245,14 @@ export async function updateStudentData(studentId: string, dataToUpdate: Partial
     
     // Also update current user in session storage if they are the one being edited
     if (typeof window !== 'undefined') {
-        const sessionUser = JSON.parse(localStorage.getItem('campus-user') || '{}');
-        if (sessionUser && sessionUser.id === studentId) {
-            const newSessionUser = { ...sessionUser, ...dataToUpdate };
-            localStorage.setItem('campus-user', JSON.stringify(newSessionUser));
+        try {
+            const sessionUser = JSON.parse(localStorage.getItem('campus-user') || '{}');
+            if (sessionUser && sessionUser.id === studentId) {
+                const newSessionUser = { ...sessionUser, ...dataToUpdate };
+                localStorage.setItem('campus-user', JSON.stringify(newSessionUser));
+            }
+        } catch (error) {
+            console.error("Failed to update session user", error);
         }
     }
     
@@ -298,8 +303,7 @@ async function logActivity(
 
 export async function logCardViewEvent(studentId: string, success: boolean, reason: string): Promise<void> {
     await new Promise(resolve => setTimeout(resolve, 100));
-    const users = getUsersFromStorage();
-    const student = users.find(u => u.id === studentId && u.type === 'student') as Student | undefined;
+    const student = await getStudentById(studentId);
 
     if (!student) return;
 
@@ -313,8 +317,7 @@ export async function logCardViewEvent(studentId: string, success: boolean, reas
 
 export async function logCardCreationEvent(studentId: string, success: boolean, reason: string): Promise<void> {
     await new Promise(resolve => setTimeout(resolve, 100));
-    const users = getUsersFromStorage();
-    const student = users.find(u => u.id === studentId && u.type === 'student') as Student | undefined;
+    const student = await getStudentById(studentId);
 
     if (!student) return;
 
